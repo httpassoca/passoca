@@ -1,6 +1,12 @@
 import { getLocale } from "$lib/paraglide/runtime";
 import { normalizeBase } from "./client";
-import type { MediaDetailsData, MediaSummary, MediaType, MediaWarningsData } from "./types";
+import type {
+  MediaDetailsData,
+  MediaSummary,
+  MediaType,
+  MediaWarningsData,
+  YtsAvailabilityData,
+} from "./types";
 
 // TMDB image CDN — sizes used across the roulette UI.
 const IMG_BASE = "https://image.tmdb.org/t/p/";
@@ -64,5 +70,18 @@ export async function fetchMediaWarnings(
   const res = await fetch(`${normalizeBase(apiUrl)}/roulette/media/${type}/${id}/warnings`);
   if (res.status === 503) return null;
   if (!res.ok) throw new Error("media warnings failed");
+  return res.json();
+}
+
+/**
+ * YTS availability for a movie (TMDB id → IMDb id → YTS, via the API proxy).
+ * Movies only — YTS has no TV. Throws on failure so callers can show an error.
+ */
+export async function fetchYtsAvailability(
+  apiUrl: string,
+  tmdbId: number
+): Promise<YtsAvailabilityData> {
+  const res = await fetch(`${normalizeBase(apiUrl)}/roulette/media/movie/${tmdbId}/yts`);
+  if (!res.ok) throw new Error("yts lookup failed");
   return res.json();
 }

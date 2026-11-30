@@ -75,6 +75,25 @@ export type MediaComment = {
 /** Every film's comments, by media key, oldest first. */
 export type CommentsByMedia = Record<string, MediaComment[]>;
 
+/** One YTS release of a film. */
+export type YtsTorrent = {
+  quality: string;
+  type: string;
+  video_codec: string;
+  size: string;
+  seeds: number;
+  peers: number;
+};
+
+/** YTS availability for a movie, from the API's YTS proxy. */
+export type YtsAvailabilityData = {
+  /** false when YTS has no release (or TMDB has no IMDb id). */
+  found: boolean;
+  /** YTS movie page. */
+  url: string | null;
+  torrents: YtsTorrent[];
+};
+
 export type Option = MediaRef & {
   id: string;
   author: string;

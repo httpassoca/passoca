@@ -2,8 +2,13 @@
   import type { Snippet } from "svelte";
   import { Badge, Button, Link, Modal, Spinner } from "dssoca";
   import { m } from "$lib/paraglide/messages";
-  import { fetchMediaDetails, fetchMediaWarnings } from "$lib/roulette";
-  import type { MediaDetailsData, MediaType, MediaWarningsData } from "$lib/roulette";
+  import { fetchMediaDetails, fetchMediaWarnings, fetchYtsAvailability } from "$lib/roulette";
+  import type {
+    MediaDetailsData,
+    MediaType,
+    MediaWarningsData,
+    YtsAvailabilityData,
+  } from "$lib/roulette";
   import MediaPoster from "./MediaPoster.svelte";
 
   let {
@@ -65,6 +70,28 @@
     };
   });
 
+  // YTS availability — movies only (YTS has no TV), loaded independently.
+  // `undefined` = loading.
+  let yts = $state<YtsAvailabilityData | undefined>(undefined);
+  let ytsFailed = $state(false);
+
+  $effect(() => {
+    yts = undefined;
+    ytsFailed = false;
+    if (mediaType !== "movie") return;
+    let cancelled = false;
+    fetchYtsAvailability(apiUrl, tmdbId)
+      .then((y) => {
+        if (!cancelled) yts = y;
+      })
+      .catch(() => {
+        if (!cancelled) ytsFailed = true;
+      });
+    return () => {
+      cancelled = true;
+    };
+  });
+
   const present = $derived((warnings?.topics ?? []).filter((t) => t.yes > t.no));
   const absent = $derived((warnings?.topics ?? []).filter((t) => t.yes <= t.no));
 </script>
@@ -109,7 +136,7 @@
           <p class="overview">{details.overview}</p>
         {/if}
         {#if warnings !== null}
-          <section class="warnings" aria-labelledby="ddd-title">
+          <section class="panel" aria-labelledby="ddd-title">
             <h3 id="ddd-title" class="wt">{m.roulette_warnings_title()}</h3>
             {#if warningsFailed}
               <p class="wline">{m.roulette_warnings_error()}</p>
@@ -158,6 +185,34 @@
                   {m.roulette_warnings_powered()}
                 </Link>
               </p>
+            {/if}
+          </section>
+        {/if}
+        {#if details.media_type === "movie"}
+          <section class="panel" aria-labelledby="yts-title">
+            <h3 id="yts-title" class="wt">{m.roulette_yts_title()}</h3>
+            {#if ytsFailed}
+              <p class="wline">{m.roulette_yts_error()}</p>
+            {:else if yts === undefined}
+              <div class="wline"><Spinner label={m.roulette_media_loading()} size="sm" /></div>
+            {:else if !yts.found || yts.torrents.length === 0}
+              <p class="wline">{m.roulette_yts_notfound()}</p>
+            {:else}
+              <ul class="chips">
+                {#each yts.torrents as t, i (i)}
+                  <li class="chip">
+                    <Badge tone="positive">{t.quality}</Badge>
+                    <span class="votes">
+                      {[t.type, t.video_codec, t.size].filter(Boolean).join(" · ")} · {m.roulette_yts_seeds({ seeds: t.seeds })}
+                    </span>
+                  </li>
+                {/each}
+              </ul>
+              {#if yts.url}
+                <div class="wrow">
+                  <Link href={yts.url} external>{m.roulette_yts_open()} ↗</Link>
+                </div>
+              {/if}
             {/if}
           </section>
         {/if}
@@ -232,7 +287,7 @@
   line-height: 1.7
   color: var(--ss-fg)
 
-.warnings
+.panel
   display: flex
   flex-direction: column
   gap: 6px
