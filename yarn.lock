@@ -2576,10 +2576,10 @@ doctrine@^3.0.0:
   dependencies:
     esutils "^2.0.2"
 
-dssoca@0.21.0:
-  version "0.21.0"
-  resolved "https://registry.yarnpkg.com/dssoca/-/dssoca-0.21.0.tgz#f473b06559438301d49a02cf13f253b10d2f52ef"
-  integrity sha512-EC30KNrZ3QuoKcbqyJEi41lCXmsu43WeIPhnxyqFtE3xeZIrb9SxLjjEY0LTBfEzITVXYSY67vb2zP0zeQaDAg==
+dssoca@0.22.0:
+  version "0.22.0"
+  resolved "https://registry.yarnpkg.com/dssoca/-/dssoca-0.22.0.tgz#62d06d40079127895a04afde87b0ede04208622b"
+  integrity sha512-YKRI/A9ReRpRpYktmP4heDV9pIpg/RYai7Nty5rf7btHCe/UuFiRo1MPzxfla4o7Uuci4yoxdVOFj3WXcHXJyA==
   dependencies:
     d3-array "^3.2.4"
     d3-scale "^4.0.2"
