@@ -2576,10 +2576,10 @@ doctrine@^3.0.0:
   dependencies:
     esutils "^2.0.2"
 
-dssoca@0.16.0:
-  version "0.16.0"
-  resolved "https://registry.yarnpkg.com/dssoca/-/dssoca-0.16.0.tgz#42a99edff43bf1462fb314de5d7977bea42a77b3"
-  integrity sha512-XV+8UJpPDN0K1gD2tj1dV12cZhW/QgisrDd0q9RJNvtWidbKF0nDKxsCEAnFQvumzqyZmQBpXxnlG5CYwLTbqQ==
+dssoca@0.21.0:
+  version "0.21.0"
+  resolved "https://registry.yarnpkg.com/dssoca/-/dssoca-0.21.0.tgz#f473b06559438301d49a02cf13f253b10d2f52ef"
+  integrity sha512-EC30KNrZ3QuoKcbqyJEi41lCXmsu43WeIPhnxyqFtE3xeZIrb9SxLjjEY0LTBfEzITVXYSY67vb2zP0zeQaDAg==
   dependencies:
     d3-array "^3.2.4"
     d3-scale "^4.0.2"
@@ -4862,11 +4862,6 @@ svelte-check@^4.0.0:
     fdir "^6.2.0"
     picocolors "^1.0.0"
     sade "^1.7.4"
-
-svelte-dnd-action@^0.9.78:
-  version "0.9.78"
-  resolved "https://registry.yarnpkg.com/svelte-dnd-action/-/svelte-dnd-action-0.9.78.tgz#4f0841fce60378820881ae1c1c2fe1e57527af9b"
-  integrity sha512-qov+j3A9Umo1Ng2b2PaQ/nTDBo1sogAw19DF1KZ35Pcx/9yJtlmnKYKVHjCz9iqUH+g1sk4XuCstxPZFFPEa/Q==
 
 svelte-eslint-parser@^0.43.0:
   version "0.43.0"

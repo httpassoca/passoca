@@ -8,6 +8,7 @@
   import MediaComments from "$lib/components/Roulette/MediaComments.svelte";
   import MediaDetails from "$lib/components/Roulette/MediaDetails.svelte";
   import PersonalTierlist from "$lib/components/Roulette/PersonalTierlist.svelte";
+  import TierlistHowTo from "$lib/components/Roulette/TierlistHowTo.svelte";
   import TierlistTimeline from "$lib/components/Roulette/TierlistTimeline.svelte";
   import {
     createRouletteClient,
@@ -36,6 +37,7 @@
   let history = $state<HistoryEntry[]>([]);
   let generalOpen = $state(false);
   let timelineOpen = $state(false);
+  let howtoOpen = $state(false);
   let loaded = $state(false);
   // The store emits its local DEFAULT_TIERLIST placeholder synchronously on
   // subscribe; only server snapshots count as "loaded".
@@ -112,7 +114,13 @@
       </div>
     </div>
 
-    <PersonalTierlist {client} state={tierState} {name} ondetails={(media) => (detailsFor = media)} />
+    <PersonalTierlist
+      {client}
+      state={tierState}
+      {name}
+      ondetails={(media) => (detailsFor = media)}
+      onhowto={() => (howtoOpen = true)}
+    />
     <AllTierlists {client} state={tierState} {admin} ondetails={(media) => (detailsFor = media)} />
   </div>
 
@@ -133,6 +141,10 @@
       {admin}
       onclose={() => (timelineOpen = false)}
     />
+  {/if}
+
+  {#if howtoOpen}
+    <TierlistHowTo onclose={() => (howtoOpen = false)} />
   {/if}
 
   {#if detailsFor && API_URL}

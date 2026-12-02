@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Accordion, Button, Card } from "dssoca";
+  import { Button, Card, Tabs, type TabItem } from "dssoca";
   import { m } from "$lib/paraglide/messages";
   import TierRow from "./TierRow.svelte";
   import TierTile from "./TierTile.svelte";
@@ -24,15 +24,17 @@
     ondetails: (media: MediaKey) => void;
   } = $props();
 
-  const items = $derived(
+  const items = $derived<TabItem[]>(
     Object.keys(tierState.submissions)
       .sort()
       .map((name) => ({
         id: name,
-        label: name,
-        hint: m.roulette_tierlist_ranked_count({ count: tierState.submissions[name].length }),
+        label: `${name} · ${tierState.submissions[name].length}`,
       }))
   );
+
+  // Unset (or a list that just got deleted) falls back to the first tab.
+  let selected = $state<string | undefined>();
 </script>
 
 {#if items.length > 0}
@@ -40,8 +42,8 @@
     title={m.roulette_tierlist_all()}
     meta={admin ? m.roulette_tierlist_all_desc_admin() : m.roulette_tierlist_all_desc()}
   >
-    <Accordion {items} multiple>
-      {#snippet panel(item)}
+    <Tabs tabs={items} bind:value={selected} label={m.roulette_tierlist_all()}>
+      {#snippet panel(item: TabItem)}
         {@const zones = buildZones(tierState, item.id)}
         <div class="rows">
           {#each TIERS as tier (tier)}
@@ -70,7 +72,7 @@
           {/if}
         </div>
       {/snippet}
-    </Accordion>
+    </Tabs>
   </Card>
 {/if}
 
@@ -79,6 +81,7 @@
   display: flex
   flex-direction: column
   gap: 6px
+  padding-top: 10px
 
 .actions
   display: flex

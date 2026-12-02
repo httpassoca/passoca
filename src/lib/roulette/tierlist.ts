@@ -11,7 +11,7 @@ export const TIER_COLORS: Record<TierName, string> = {
   D: "var(--ss-red)",
 };
 
-/** A tier item shaped for svelte-dnd-action, which requires an `id`. */
+/** A tier item with the `id` the read-only tier rows key on. */
 export type DndTierItem = TierItem & { id: string };
 
 export type TierZones = Record<TierName | "unranked", DndTierItem[]>;

@@ -2,14 +2,12 @@
   import { EmptyState, Menu, Modal, Spinner, toast } from "dssoca";
   import { m } from "$lib/paraglide/messages";
   import TierRow from "./TierRow.svelte";
-  import TierTile from "./TierTile.svelte";
+  import GeneralTile from "./GeneralTile.svelte";
   import {
     TIERS,
-    TIER_COLORS,
     exportTierlistJpg,
     copyTierlistText,
     exportTierlistText,
-    ranksFor,
     type MediaKey,
     type TierlistState,
   } from "$lib/roulette";
@@ -107,27 +105,7 @@
           {#each tierState.general[tier] as key (key)}
             {@const item = itemsByKey.get(key)}
             {#if item}
-              {@const ranks = ranksFor(key, tierState.submissions)}
-              <!-- Declared in the loop so it closes over this film; Tooltip
-                   renders it as the tip's content (phrasing content only). -->
-              {#snippet tip()}
-                <strong class="tip-title">{item.title}</strong>
-                {#if item.media_year}<span class="tip-year">({item.media_year})</span>{/if}
-                {#each ranks as rank (rank.name)}
-                  <br />
-                  <span class="tip-name">{rank.name}</span>
-                  <span class="tip-tier" style:--tier-color={TIER_COLORS[rank.tier]}>
-                    {rank.tier}
-                  </span>
-                {/each}
-              {/snippet}
-              <TierTile
-                {item}
-                tooltip={tip}
-                onclick={item.media_type && item.tmdb_id
-                  ? () => ondetails({ media_type: item.media_type!, tmdb_id: item.tmdb_id! })
-                  : null}
-              />
+              <GeneralTile {item} state={tierState} {ondetails} />
             {/if}
           {/each}
         </TierRow>
@@ -168,20 +146,4 @@
   font-size: var(--ss-size-xs, 12px)
   letter-spacing: 0.04em
   color: var(--ss-fg-faint)
-
-// Tooltip body: the film, then one line per person who ranked it.
-.tip-title
-  color: var(--ss-fg)
-
-.tip-year
-  color: var(--ss-fg-faint)
-  margin-left: 4px
-
-.tip-name
-  color: var(--ss-fg-muted)
-
-.tip-tier
-  color: var(--tier-color)
-  font-weight: 600
-  margin-left: 4px
 </style>
