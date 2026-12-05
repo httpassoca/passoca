@@ -1,0 +1,386 @@
+// "Knight" skin — the structural layer of the Knight theme (palette lives in
+// src/lib/knight-theme.ts). A dim cavern with pale shafts of light and
+// drifting motes, glowing inscriptional capitals, scrollwork dividers, and
+// panels that are a hairline and a corner curl rather than a box. Scoped to
+// html[data-skin='knight']; colors come from the --ss-* slots only (ornaments
+// are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='knight']"
+$page: "html[data-skin='knight'] .skin-page:not([data-skin-plain])"
+
+$display: "'Cinzel', 'Cormorant Garamond', Georgia, serif"
+$serif: "'Cormorant Garamond', 'Iowan Old Style', Georgia, serif"
+$slow: cubic-bezier(.25, .6, .3, 1)
+
+// Ornaments, drawn for this theme and used as masks.
+// Divider: two hairlines meeting scrollwork around a lozenge.
+$divider: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 28'%3E%3Cg fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 14H150M270 14H420'/%3E%3Cpath d='M150 14c10 0 14-8 22-8s10 8 4 10-8-4-3-6'/%3E%3Cpath d='M172 15c8 0 10 7 18 7s8-7 3-8'/%3E%3Cpath d='M270 14c-10 0-14-8-22-8s-10 8-4 10 8-4 3-6'/%3E%3Cpath d='M248 15c-8 0-10 7-18 7s-8-7-3-8'/%3E%3C/g%3E%3Cpath d='M210 2l7 12-7 12-7-12z' fill='black'/%3E%3Ccircle cx='196' cy='14' r='1.6' fill='black'/%3E%3Ccircle cx='224' cy='14' r='1.6' fill='black'/%3E%3C/svg%3E")
+// Pointer: the small fleuron that flanks the chosen menu entry (points right).
+$pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M24 7l-8-5-4 5 4 5z' fill='black'/%3E%3Cg fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 7C8 1 3 1 1 5M12 7c-4 6-9 6-11 2'/%3E%3C/g%3E%3C/svg%3E")
+// Corner: a curl that turns a panel's top hairline down its left edge.
+$corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 44V17C3 9 9 3 17 3h29'/%3E%3Cpath d='M3 27c8 0 12-4 12-9s-6-6-7-2'/%3E%3Cpath d='M27 3c0 8-4 12-9 12s-6-6-2-7'/%3E%3C/g%3E%3C/svg%3E")
+
+// Drifting motes: a sparse field of soft dots, tiled.
+@function mote($x, $y, $r, $a)
+  @return radial-gradient(circle at #{$x} #{$y}, color-mix(in srgb, var(--ss-bright-white) #{$a}, transparent) 0, transparent #{$r})
+
+#{$skin}
+  --skin-glow: 0 0 .45em color-mix(in srgb, var(--ss-bright-white) 55%, transparent)
+  --skin-glow-soft: 0 0 .6em color-mix(in srgb, var(--ss-bright-white) 28%, transparent)
+  --skin-hair: color-mix(in srgb, var(--ss-bright-white) 70%, transparent)
+
+  main
+    isolation: isolate
+    background-image: radial-gradient(ellipse 85% 70% at 50% 30%, transparent 30%, var(--ss-black) 100%)
+
+    // Shafts of pale light falling through the middle of the cavern.
+    &::before
+      content: ''
+      position: fixed
+      inset: 0
+      z-index: -1
+      pointer-events: none
+      background: linear-gradient(90deg, transparent 31%, color-mix(in srgb, var(--ss-fg) 9%, transparent) 37%, transparent 41%, color-mix(in srgb, var(--ss-fg) 14%, transparent) 47%, color-mix(in srgb, var(--ss-fg) 6%, transparent) 52%, color-mix(in srgb, var(--ss-fg) 12%, transparent) 57%, transparent 61%, color-mix(in srgb, var(--ss-fg) 7%, transparent) 65%, transparent 70%)
+      -webkit-mask-image: radial-gradient(ellipse 60% 75% at 50% 10%, black 0%, transparent 100%)
+      mask-image: radial-gradient(ellipse 60% 75% at 50% 10%, black 0%, transparent 100%)
+      filter: blur(14px)
+
+    // Motes.
+    &::after
+      content: ''
+      position: fixed
+      inset: -520px 0 0 0
+      z-index: -1
+      pointer-events: none
+      background-image: mote(12%, 18%, 3px, 60%), mote(71%, 9%, 2px, 70%), mote(38%, 47%, 2.5px, 45%), mote(88%, 62%, 3px, 50%), mote(22%, 79%, 2px, 65%), mote(57%, 91%, 2.5px, 40%), mote(47%, 28%, 1.5px, 80%)
+      background-size: 520px 520px
+      opacity: .7
+
+  @media (prefers-reduced-motion: no-preference)
+    main::after
+      animation: skin-knight-drift 38s linear infinite
+
+  // ---- Topbar: no bar at all — a hairline that fades at both ends ----------
+  .ss-topbar
+    background: linear-gradient(var(--ss-black), color-mix(in srgb, var(--ss-black) 55%, transparent))
+    border-bottom: 1px solid transparent
+    border-image: linear-gradient(90deg, transparent, var(--skin-hair) 20%, var(--skin-hair) 80%, transparent) 1
+    backdrop-filter: blur(6px)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      gap: 26px
+      // Room either side for the pointers of the first and last tab.
+      padding-inline: 22px
+
+    .ws .tab
+      position: relative
+      font-family: #{$display}
+      font-size: 14px
+      font-weight: 500
+      letter-spacing: .08em
+      text-transform: none
+      color: var(--ss-fg)
+      background: none
+      border: 0
+      padding-inline: 4px
+      transition: color .3s #{$slow}, text-shadow .3s #{$slow}
+
+    .ws .tab .n
+      display: none
+
+    // Pointers either side of the chosen entry.
+    .ws .tab::before,
+    .ws .tab::after
+      content: ''
+      position: absolute
+      top: 50%
+      width: 16px
+      height: 10px
+      margin-top: -5px
+      background: var(--ss-fg-shine)
+      -webkit-mask: #{$pointer} center / contain no-repeat
+      mask: #{$pointer} center / contain no-repeat
+      opacity: 0
+      transition: opacity .3s #{$slow}, translate .3s #{$slow}
+
+    .ws .tab::before
+      left: -17px
+      translate: -6px 0
+
+    .ws .tab::after
+      right: -17px
+      scale: -1 1
+      translate: 6px 0
+
+    .ws .tab:hover,
+    .ws .tab.active
+      background: none
+      box-shadow: none
+      color: var(--ss-fg-shine)
+      text-shadow: var(--skin-glow)
+
+    .ws .tab.active::before,
+    .ws .tab.active::after
+      opacity: 1
+      translate: 0 0
+
+  .ss-bottom-nav
+    background: color-mix(in srgb, var(--ss-black) 88%, transparent)
+    border-top: 1px solid transparent
+    border-image: linear-gradient(90deg, transparent, var(--skin-hair) 20%, var(--skin-hair) 80%, transparent) 1
+
+    .tab .label
+      font-family: #{$display}
+      letter-spacing: .06em
+
+    .tab.active
+      text-shadow: var(--skin-glow)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$display}
+  --ss-font-subhead: #{$display}
+  --ss-font-body: #{$serif}
+  --ss-font-alt: #{$serif}
+  --ss-shadow-1: 0 0 0 1px var(--ss-line)
+  --ss-shadow-2: 0 0 24px color-mix(in srgb, var(--ss-bright-white) 12%, transparent)
+  --ss-ease: #{$slow}
+  font-family: var(--ss-font-body)
+  // Cormorant runs small — lift it so body copy matches the other themes.
+  font-size: 1.16rem
+  line-height: 1.45
+  font-weight: 500
+
+  // Headings: centered glowing capitals over a scrollwork divider.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    position: relative
+    width: 100%
+    text-align: center
+    font-family: var(--ss-font-display)
+    font-weight: 500
+    letter-spacing: .05em
+    line-height: 1.2
+    color: var(--ss-fg-shine)
+    text-shadow: var(--skin-glow)
+    padding-bottom: 38px
+    margin-top: .6em
+    margin-bottom: .8em
+
+    &::after
+      content: ''
+      position: absolute
+      left: 50%
+      bottom: 0
+      width: min(100%, 420px)
+      height: 28px
+      translate: -50% 0
+      background: var(--ss-fg-shine)
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ss-bright-white) 60%, transparent))
+      -webkit-mask: #{$divider} center / 100% 100% no-repeat, linear-gradient(90deg, transparent, black 22%, black 78%, transparent)
+      -webkit-mask-composite: source-in
+      mask: #{$divider} center / 100% 100% no-repeat, linear-gradient(90deg, transparent, black 22%, black 78%, transparent)
+      mask-composite: intersect
+
+  // dssoca's accent bar behind the heading text would fight the divider.
+  .ss-heading .txt::before
+    display: none
+
+  // Links: lit text on a hairline; the light strengthens on hover.
+  .ss-link,
+  .info a,
+  .experience a
+    color: var(--ss-fg-shine)
+    text-decoration: none
+    border: 0
+    border-bottom: 1px solid var(--ss-accent)
+    transition: text-shadow .3s #{$slow}, color .3s #{$slow}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-accent)
+      text-shadow: var(--skin-glow)
+
+  // Panels: not a box — a top hairline that trails off to the right, turned
+  // down the left edge by a curl. The chosen one lights up from the left.
+  article.card,
+  .post,
+  .experience
+    position: relative
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ss-accent) 0%, transparent), transparent)
+    border: 0
+    filter: none
+    padding: 26px 26px 22px 46px
+    transition: background-color .4s #{$slow}
+
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 30px
+      right: 0
+      height: 2px
+      background: linear-gradient(90deg, var(--ss-fg-shine), var(--skin-hair) 60%, transparent)
+      box-shadow: var(--skin-glow-soft)
+      pointer-events: none
+
+    &::after
+      content: ''
+      position: absolute
+      top: -1px
+      left: 0
+      width: 44px
+      height: 44px
+      background: var(--ss-fg-shine)
+      filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ss-bright-white) 55%, transparent))
+      -webkit-mask: #{$corner} center / contain no-repeat
+      mask: #{$corner} center / contain no-repeat
+      pointer-events: none
+
+    &:hover
+      background: linear-gradient(90deg, color-mix(in srgb, var(--ss-accent) 22%, transparent), color-mix(in srgb, var(--ss-accent) 8%, transparent) 55%, transparent)
+
+  .experience
+    margin-top: 26px
+
+  .experience a
+    width: fit-content
+
+  .post header span
+    white-space: nowrap
+    padding-left: 12px
+
+  .post h2,
+  article.card h3,
+  .experience h3
+    font-family: var(--ss-font-display)
+    font-weight: 500
+    letter-spacing: .06em
+    color: var(--ss-fg-shine)
+
+  article.card h3
+    font-size: 20px
+    line-height: 1.25
+
+  article.card p,
+  article.card ul.features li
+    font-size: 1rem
+    line-height: 1.35
+
+  .post:hover h2
+    color: var(--ss-fg-shine)
+    text-shadow: var(--skin-glow)
+
+  // The larger serif copy would otherwise push the card past its column
+  // (a bare 1fr track grows to its content's min-content width).
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+
+  article.card > section
+    min-width: 0
+
+  article.card .thumb
+    border: 1px solid var(--ss-line-strong)
+
+  // Buttons: bare lettering; the pointers arrive when it is chosen.
+  .ss-btn,
+  article.card a.btn
+    position: relative
+    background: none
+    border: 0
+    opacity: 1
+    padding: 6px 4px
+    margin-inline: 20px
+    font-family: var(--ss-font-display)
+    letter-spacing: .08em
+    color: var(--ss-fg)
+    transition: color .3s #{$slow}, text-shadow .3s #{$slow}
+
+    &::before,
+    &::after
+      content: ''
+      position: absolute
+      top: 50%
+      width: 16px
+      height: 10px
+      margin-top: -5px
+      background: var(--ss-fg-shine)
+      -webkit-mask: #{$pointer} center / contain no-repeat
+      mask: #{$pointer} center / contain no-repeat
+      opacity: 0
+      transition: opacity .3s #{$slow}, translate .3s #{$slow}
+
+    &::before
+      left: -20px
+      translate: -6px 0
+
+    &::after
+      right: -20px
+      scale: -1 1
+      translate: 6px 0
+
+    &:hover,
+    &:focus-visible
+      background: none
+      border: 0
+      color: var(--ss-fg-shine)
+      text-shadow: var(--skin-glow)
+
+      &::before,
+      &::after
+        opacity: 1
+        translate: 0 0
+
+  article.card footer.links
+    gap: 4px
+
+  // Home: the portrait is a pale disc of light; media cards glow when chosen.
+  .image
+    border-radius: 50%
+    box-shadow: 0 0 0 2px var(--ss-fg-shine), 0 0 26px color-mix(in srgb, var(--ss-bright-white) 45%, transparent)
+
+  .video-card
+    box-shadow: 0 0 0 1px var(--ss-line-strong)
+    transition: transform .35s #{$slow}, box-shadow .35s #{$slow}
+    &:hover
+      box-shadow: 0 0 0 1px var(--skin-hair), 0 0 28px color-mix(in srgb, var(--ss-bright-white) 30%, transparent)
+    a.video-content
+      color: var(--ss-fg-shine)
+      font-family: var(--ss-font-display)
+      letter-spacing: .06em
+      text-shadow: var(--skin-glow)
+
+// ---- Motion ---------------------------------------------------------------
+@keyframes skin-knight-drift
+  from
+    translate: 0 0
+  to
+    translate: 0 520px
+
+// Panels come out of the dark as they scroll into view. Scroll-driven and
+// CSS-only; browsers without view timelines just show them.
+@keyframes skin-knight-emerge
+  from
+    opacity: 0
+    filter: blur(6px)
+  to
+    opacity: 1
+    filter: blur(0)
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-knight-emerge linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 70%

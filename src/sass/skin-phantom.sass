@@ -76,6 +76,8 @@ $snap: cubic-bezier(.2, .9, .3, 1.25)
   --ss-shadow-glow: 6px 6px 0 var(--skin-slab)
   --ss-ease: #{$snap}
   font-family: var(--ss-font-body)
+  // Tilted cards and the slide-in offsets must not widen the page.
+  overflow-x: clip
 
   // Headings: red slab lettering, black outline, hard white drop — tilted.
   .ss-heading,

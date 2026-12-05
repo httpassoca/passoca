@@ -1,7 +1,8 @@
 import { writable, derived } from "svelte/store";
 import { browser } from "$app/environment";
-import { PRESET_THEMES, type PresetName } from "dssoca";
-import { SITE_THEMES, type SiteThemeName } from "$lib/site-themes";
+import type { PresetName } from "dssoca";
+import { SITE_PRESETS } from "$lib/preset-themes";
+import { SITE_THEMES, type SiteTheme, type SiteThemeName } from "$lib/site-themes";
 
 export type ThemeMode = "dark" | "light";
 export type ThemeId = ThemeMode | PresetName | SiteThemeName;
@@ -24,8 +25,8 @@ export interface ThemeEntry {
   favicon: string;
 }
 
-// Only dark/light/coffee logo files exist in static/favicons — presets reuse
-// the logo matching their mode.
+// Only dark/light logo files exist for the plain modes and presets — presets
+// reuse the logo matching their mode. Site themes ship their own.
 const favicon = (name: string) => `/favicons/${name}-logo.svg`;
 
 // The boot script in src/app.html mirrors these ids/modes (inline scripts
@@ -33,7 +34,7 @@ const favicon = (name: string) => `/favicons/${name}-logo.svg`;
 export const THEMES: ThemeEntry[] = [
   { id: "dark", label: "Dark", mode: "dark", palette: null, swatch: "#66ef73", themeColor: "#100f10", favicon: favicon("dark") },
   { id: "light", label: "Light", mode: "light", palette: null, swatch: "#2b7c34", themeColor: "#ebf2eb", favicon: favicon("light") },
-  ...PRESET_THEMES.map((p): ThemeEntry => {
+  ...SITE_PRESETS.map((p): ThemeEntry => {
     const mode: ThemeMode = p.dark ? "dark" : "light";
     return {
       id: p.name,
@@ -42,7 +43,7 @@ export const THEMES: ThemeEntry[] = [
       palette: p.name,
       swatch: p.accent,
       themeColor: (p.dark ?? p.light)!.bg,
-      favicon: favicon(p.name === "coffee" ? "coffee" : mode),
+      favicon: favicon(mode),
     };
   }),
   // Keep the site themes last: Header.svelte shimmers the trailing
@@ -55,7 +56,7 @@ export const THEMES: ThemeEntry[] = [
       palette: t.id,
       skin: t.id,
       fontsHref: t.fontsHref,
-      swatch: t.palette.accent,
+      swatch: (t as SiteTheme).swatch ?? t.palette.accent,
       themeColor: t.palette.bg,
       favicon: favicon(t.id),
     })
@@ -63,8 +64,8 @@ export const THEMES: ThemeEntry[] = [
 ];
 
 const isThemeId = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v);
-// Legacy localStorage values (dark|light|coffee|dracula|tokyo-night) are all
-// valid ids in the new model — validation is the migration.
+// Stored ids that no longer exist (e.g. the removed coffee / gruvbox / nord /
+// solarized presets) fail validation and fall back to dark.
 const stored = browser ? localStorage.getItem("theme") : null;
 
 export const theme = writable<ThemeId>(isThemeId(stored) ? stored : "dark");

@@ -4,6 +4,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
   import { theme, themeEntry, THEMES } from "$lib/stores/theme.store";
+  import { SITE_THEMES } from "$lib/site-themes";
   import SVG from "./Base/AppSVG.svelte";
   import { Menu, Spinner, Topbar, Kbd, ariaKeyshortcuts, shortcuts } from "dssoca";
   import { locales, localizeHref } from "$lib/paraglide/runtime";
@@ -60,6 +61,11 @@
     selected: t.id === $theme,
     onSelect: () => theme.set(t.id),
   }));
+
+  const specialSwatches = THEMES.slice(-SITE_THEMES.length)
+    .reverse()
+    .map((t, i) => `--special-swatch-${i + 1}:${t.swatch}`)
+    .join(";");
 
   type LocaleInfo = { id: string; label: string; flag: string };
 
@@ -188,13 +194,10 @@
           fill='var(--app-color-text)'
         />
       </Menu>
-      <!-- The two skinned themes are the last entries in THEMES; their rows
+      <!-- The skinned site themes are the last entries in THEMES; their rows
            shimmer in their own accent so people notice they are more than a
-           palette. -->
-      <span
-        class="theme-menu"
-        style="--special-swatch-1:{THEMES[THEMES.length - 1].swatch};--special-swatch-2:{THEMES[THEMES.length - 2].swatch}"
-      >
+           palette. --special-swatch-N = accent of the Nth row from the end. -->
+      <span class="theme-menu" style={specialSwatches}>
         <Menu items={themeItems} align="end" label="Theme options">
           <SVG
             name="colorswatch"
@@ -230,15 +233,17 @@
   color: var(--app-color-text)
   cursor: pointer
 
+// Number of site themes (SITE_THEMES.length) — the trailing rows that shimmer.
+$special: 4
+
 .theme-menu
   display: contents
 
-  :global(.ss-menu .panel .item:nth-last-child(1))
-    --special-swatch: var(--special-swatch-1)
-  :global(.ss-menu .panel .item:nth-last-child(2))
-    --special-swatch: var(--special-swatch-2)
+  @for $i from 1 through $special
+    :global(.ss-menu .panel .item:nth-last-child(#{$i}))
+      --special-swatch: var(--special-swatch-#{$i})
 
-  :global(.ss-menu .panel .item:nth-last-child(-n + 2) .label)
+  :global(.ss-menu .panel .item:nth-last-child(-n + #{$special}) .label)
     font-weight: 700
     color: transparent
     background-image: linear-gradient(105deg, var(--ss-fg) 0%, var(--ss-fg) 38%, var(--special-swatch) 46%, var(--ss-fg-shine) 50%, var(--special-swatch) 54%, var(--ss-fg) 62%, var(--ss-fg) 100%)
@@ -247,11 +252,11 @@
     -webkit-background-clip: text
     background-clip: text
 
-  :global(.ss-menu .panel .item:nth-last-child(-n + 2) .swatch)
+  :global(.ss-menu .panel .item:nth-last-child(-n + #{$special}) .swatch)
     position: relative
     overflow: hidden
 
-  :global(.ss-menu .panel .item:nth-last-child(-n + 2) .swatch::after)
+  :global(.ss-menu .panel .item:nth-last-child(-n + #{$special}) .swatch::after)
     content: ''
     position: absolute
     inset: 0
@@ -259,14 +264,15 @@
     translate: -110% 0
 
   @media (prefers-reduced-motion: no-preference)
-    :global(.ss-menu .panel .item:nth-last-child(-n + 2) .label)
+    :global(.ss-menu .panel .item:nth-last-child(-n + #{$special}) .label)
       animation: theme-shimmer 2.8s linear infinite
-    :global(.ss-menu .panel .item:nth-last-child(-n + 2) .swatch::after)
+    :global(.ss-menu .panel .item:nth-last-child(-n + #{$special}) .swatch::after)
       animation: theme-shimmer-chip 2.8s linear infinite
-    // Offset the second row so the two glints don't move in lockstep.
-    :global(.ss-menu .panel .item:nth-last-child(1) .label),
-    :global(.ss-menu .panel .item:nth-last-child(1) .swatch::after)
-      animation-delay: .9s
+    // Stagger the rows so the glints run down the list instead of in lockstep.
+    @for $i from 1 through $special
+      :global(.ss-menu .panel .item:nth-last-child(#{$i}) .label),
+      :global(.ss-menu .panel .item:nth-last-child(#{$i}) .swatch::after)
+        animation-delay: #{($special - $i) * .4}s
 
 @keyframes -global-theme-shimmer
   0%

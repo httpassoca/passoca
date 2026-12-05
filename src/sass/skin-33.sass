@@ -1,0 +1,383 @@
+// "33" skin — the structural layer of the 33 theme (palette lives in
+// src/lib/e33-theme.ts). A black canvas with deco arches fading in at the
+// corners and red petals drifting across it; champagne inscriptional titles
+// over a bracket rule with a palmette; bronze-framed panels; pointed banners
+// with a gold keyline; filled champagne buttons. Scoped to
+// html[data-skin='33']; colors come from the --ss-* slots only (ornaments are
+// masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='33']"
+$page: "html[data-skin='33'] .skin-page:not([data-skin-plain])"
+
+$title: "'Cinzel', 'Trajan Pro', 'EB Garamond', Georgia, serif"
+$serif: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
+$ease: cubic-bezier(.2, .7, .2, 1)
+
+// Banner with pointed ends (a stretched hexagon). $p = depth of the point.
+@function bar($p: 14px)
+  @return polygon(#{$p} 0, calc(100% - #{$p}) 0, 100% 50%, calc(100% - #{$p}) 100%, #{$p} 100%, 0 50%)
+
+// Ornaments, drawn for this theme and used as masks.
+// Arches: nested round-headed arches, the deco wallpaper.
+$arches: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='96' viewBox='0 0 48 96'%3E%3Cg fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M4 96V24a20 20 0 0 1 40 0v72'/%3E%3Cpath d='M10 96V24a14 14 0 0 1 28 0v72'/%3E%3Cpath d='M16 96V24a8 8 0 0 1 16 0v72'/%3E%3Cpath d='M22 96V24a2 2 0 0 1 4 0v72'/%3E%3C/g%3E%3C/svg%3E")
+// Palmette: a small fan of leaves hanging from the heading rule.
+$palmette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22'%3E%3Cg fill='black'%3E%3Cpath id='l' d='M18 1c2.2 6 2.2 13 0 20-2.2-7-2.2-14 0-20z'/%3E%3Cpath d='M18 1c2 5 2 10 0 15-2-5-2-10 0-15z' transform='rotate(32 18 1)'/%3E%3Cpath d='M18 1c2 5 2 10 0 15-2-5-2-10 0-15z' transform='rotate(-32 18 1)'/%3E%3Cpath d='M18 1c1.8 4 1.8 8 0 12-1.8-4-1.8-8 0-12z' transform='rotate(62 18 1)'/%3E%3Cpath d='M18 1c1.8 4 1.8 8 0 12-1.8-4-1.8-8 0-12z' transform='rotate(-62 18 1)'/%3E%3C/g%3E%3C/svg%3E")
+// Petals: a loose scatter, tiled and drifted.
+$petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='800' viewBox='0 0 640 800'%3E%3Cg fill='black'%3E%3Cellipse cx='60' cy='90' rx='8' ry='4' transform='rotate(-35 60 90)'/%3E%3Cellipse cx='420' cy='40' rx='6' ry='3' transform='rotate(20 420 40)'/%3E%3Cellipse cx='250' cy='210' rx='9' ry='4' transform='rotate(55 250 210)'/%3E%3Cellipse cx='560' cy='300' rx='7' ry='3.5' transform='rotate(-60 560 300)'/%3E%3Cellipse cx='120' cy='420' rx='5' ry='2.5' transform='rotate(10 120 420)'/%3E%3Cellipse cx='360' cy='500' rx='10' ry='4.5' transform='rotate(-20 360 500)'/%3E%3Cellipse cx='610' cy='610' rx='6' ry='3' transform='rotate(70 610 610)'/%3E%3Cellipse cx='200' cy='690' rx='8' ry='3.5' transform='rotate(-48 200 690)'/%3E%3Cellipse cx='470' cy='760' rx='5' ry='2.5' transform='rotate(30 470 760)'/%3E%3Ccircle cx='310' cy='120' r='1.6'/%3E%3Ccircle cx='520' cy='470' r='1.3'/%3E%3Ccircle cx='40' cy='600' r='1.6'/%3E%3C/g%3E%3C/svg%3E")
+
+#{$skin}
+  --skin-coal: color-mix(in oklab, var(--ss-bg) 90%, var(--ss-bright-white))
+  --skin-bronze: color-mix(in oklab, var(--ss-accent) 52%, var(--ss-black))
+  --skin-petal: color-mix(in oklab, var(--ss-red) 78%, var(--ss-black))
+
+  main
+    isolation: isolate
+    // Smoke: two soft grey washes on the black.
+    background-image: radial-gradient(ellipse 50% 36% at 30% 30%, color-mix(in srgb, var(--ss-fg) 6%, transparent), transparent 70%), radial-gradient(ellipse 55% 40% at 78% 75%, color-mix(in srgb, var(--ss-fg) 5%, transparent), transparent 70%)
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      inset: 0
+      z-index: -1
+      pointer-events: none
+
+    // Deco arches, visible only toward the corners.
+    &::before
+      background: color-mix(in srgb, var(--ss-fg) 16%, transparent)
+      -webkit-mask: #{$arches} 0 0 / 48px 96px, radial-gradient(ellipse 78% 72% at 50% 50%, transparent 55%, black 100%)
+      -webkit-mask-composite: source-in
+      mask: #{$arches} 0 0 / 48px 96px, radial-gradient(ellipse 78% 72% at 50% 50%, transparent 55%, black 100%)
+      mask-composite: intersect
+
+    // Red petals.
+    &::after
+      background: var(--skin-petal)
+      opacity: .85
+      -webkit-mask: #{$petals} 0 0 / 640px 800px
+      mask: #{$petals} 0 0 / 640px 800px
+
+  // ---- Topbar: inscriptional labels; the chosen one sits in a keyline banner
+  .ss-topbar
+    background: var(--ss-black)
+    border-bottom: 1px solid var(--ss-line)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      gap: 4px
+      padding-inline: 10px
+      align-items: center
+
+    .ws .tab
+      position: relative
+      isolation: isolate
+      font-family: #{$title}
+      font-size: 14px
+      letter-spacing: .05em
+      text-transform: capitalize
+      color: var(--ss-accent)
+      background: transparent
+      border: 0
+      height: auto
+      padding: 6px 22px 6px 18px
+      clip-path: bar(12px)
+      transition: color .2s #{$ease}, background-color .2s #{$ease}
+
+      // The dark face of the banner, inset so the tab's own fill reads as a
+      // keyline around it.
+      &::before
+        content: ''
+        position: absolute
+        inset: 1.5px
+        z-index: -1
+        background: var(--ss-black)
+        clip-path: bar(11px)
+
+    // The tab digit is a real keyboard shortcut (1–4) — show it as a key cap.
+    .ws .tab .n
+      display: inline-grid
+      place-items: center
+      width: 17px
+      height: 17px
+      margin-right: 8px
+      font-family: #{$serif}
+      font-size: 12px
+      line-height: 1
+      color: var(--ss-fg)
+      opacity: 1
+      border: 1px solid color-mix(in srgb, var(--ss-fg) 45%, transparent)
+      border-radius: 2px
+      background: var(--ss-black)
+
+    .ws .tab:hover
+      color: var(--ss-fg-shine)
+      background: var(--skin-bronze)
+
+    .ws .tab.active
+      color: var(--ss-fg-shine)
+      background: linear-gradient(100deg, var(--ss-accent), var(--skin-bronze) 45%, var(--ss-accent))
+      box-shadow: none
+
+      &::before
+        background: var(--skin-coal)
+
+    .ws .tab.active .n
+      color: var(--ss-accent)
+      border-color: var(--ss-accent)
+
+  .ss-bottom-nav
+    background: var(--ss-black)
+    border-top: 1px solid var(--skin-bronze)
+
+    .tab
+      color: var(--ss-accent)
+
+    .tab .label
+      font-family: #{$title}
+      letter-spacing: .04em
+
+    .tab.active
+      background: var(--skin-coal)
+      color: var(--ss-fg-shine)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$title}
+  --ss-font-subhead: #{$title}
+  --ss-font-body: #{$serif}
+  --ss-font-alt: #{$serif}
+  --ss-fg-on-primary: var(--ss-black)
+  --ss-shadow-1: 0 0 0 1px var(--ss-line)
+  --ss-shadow-2: 0 14px 34px color-mix(in srgb, var(--ss-black) 80%, transparent)
+  --ss-ease: #{$ease}
+  font-family: var(--ss-font-body)
+  // Garamond runs small — lift it so body copy matches the other themes.
+  font-size: 1.1rem
+  line-height: 1.45
+
+  // Headings: champagne capitals over a band of arches, closed by a bracket
+  // rule with a palmette.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    position: relative
+    isolation: isolate
+    width: fit-content
+    max-width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    letter-spacing: .03em
+    line-height: 1.15
+    color: var(--ss-accent)
+    text-shadow: none
+    padding: .3em 1.4em 34px 0
+    margin-top: .5em
+    margin-bottom: .7em
+
+    // Arches behind the title, fading out to the right and at the top.
+    &::before
+      content: ''
+      position: absolute
+      inset: -6px -24px 22px -28px
+      z-index: -1
+      pointer-events: none
+      background: color-mix(in srgb, var(--ss-fg) 20%, transparent)
+      -webkit-mask: #{$arches} 0 100% / 24px 48px, linear-gradient(90deg, black 10%, transparent 92%)
+      -webkit-mask-composite: source-in
+      mask: #{$arches} 0 100% / 24px 48px, linear-gradient(90deg, black 10%, transparent 92%)
+      mask-composite: intersect
+
+    // Rule (heavy + hairline) and the palmette hanging from it.
+    &::after
+      content: ''
+      position: absolute
+      left: -28px
+      right: -24px
+      bottom: 0
+      height: 26px
+      pointer-events: none
+      background: linear-gradient(90deg, var(--ss-fg-shine), var(--ss-fg) 55%, transparent)
+      -webkit-mask: linear-gradient(black, black) 0 0 / 100% 2px no-repeat, linear-gradient(black, black) 0 5px / 62% 1px no-repeat, #{$palmette} 84px 6px / 32px 20px no-repeat
+      mask: linear-gradient(black, black) 0 0 / 100% 2px no-repeat, linear-gradient(black, black) 0 5px / 62% 1px no-repeat, #{$palmette} 84px 6px / 32px 20px no-repeat
+
+  // dssoca's accent bar behind the heading text would fight the ornament.
+  .ss-heading .txt::before
+    display: none
+
+  // Links: champagne, hairline underline, brightening.
+  .ss-link,
+  .info a,
+  .experience a
+    color: var(--ss-accent)
+    text-decoration: none
+    border: 0
+    border-bottom: 1px solid color-mix(in srgb, var(--ss-accent) 45%, transparent)
+    transition: color .2s #{$ease}, border-color .2s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-fg-shine)
+      border-bottom-color: var(--ss-fg-shine)
+
+  // Panels: near-black face in a heavy bronze frame that lights up on hover.
+  article.card,
+  .experience
+    position: relative
+    background: var(--skin-coal)
+    border: 3px solid var(--skin-bronze)
+    filter: none
+    padding: 26px 30px
+    transition: border-color .25s #{$ease}
+
+    &:hover
+      border-color: var(--ss-accent)
+
+  .experience
+    margin-top: 26px
+
+  .experience a
+    width: fit-content
+
+  // Rows: a dark banner with pointed ends inside a gold keyline.
+  .post
+    position: relative
+    isolation: isolate
+    background: linear-gradient(100deg, var(--ss-accent), var(--skin-bronze) 30%, var(--skin-bronze) 70%, var(--ss-accent))
+    border: 0
+    filter: none
+    padding: 12px 40px
+    clip-path: bar(22px)
+
+    &::before
+      content: ''
+      position: absolute
+      inset: 2px
+      z-index: -1
+      background: var(--skin-coal)
+      clip-path: bar(21px)
+      transition: background-color .2s #{$ease}
+
+    &:hover::before
+      background: color-mix(in oklab, var(--skin-coal) 82%, var(--ss-accent))
+
+  .post h2,
+  article.card h3,
+  .experience h3
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    letter-spacing: .03em
+    color: var(--ss-fg-shine)
+
+  .post h2
+    font-size: 1.1rem
+
+  .post:hover h2,
+  .experience:hover h3
+    color: var(--ss-accent)
+
+  article.card h3
+    font-size: 22px
+    line-height: 1.25
+    color: var(--ss-accent)
+
+  article.card p,
+  article.card ul.features li
+    font-size: 1rem
+    line-height: 1.35
+
+  // Dates are set in italic, like the site's bylines.
+  .post header span,
+  .experience .justify-between > span
+    font-family: #{$serif}
+    font-style: italic
+    font-size: 1rem
+    white-space: nowrap
+    color: var(--ss-fg)
+
+  .post header span
+    padding-left: 14px
+
+  // The larger serif copy would otherwise push the card past its column
+  // (a bare 1fr track grows to its content's min-content width).
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+
+  article.card > section
+    min-width: 0
+
+  article.card .thumb
+    border: 1px solid var(--skin-bronze)
+
+  // Buttons: a filled champagne plate with dark capitals.
+  .ss-btn,
+  article.card a.btn
+    background: var(--ss-accent)
+    color: var(--ss-black)
+    border: 0
+    border-radius: 4px
+    opacity: 1
+    padding: 7px 20px
+    font-family: var(--ss-font-display)
+    font-weight: 600
+    letter-spacing: .04em
+    transition: background-color .2s #{$ease}
+
+    span
+      font-size: 14px
+
+    svg
+      filter: invert(1)
+
+    &:hover,
+    &:focus-visible
+      background: var(--ss-fg-shine)
+      border: 0
+      color: var(--ss-black)
+
+  // Home: the portrait is torn out with a dry brush.
+  .image
+    clip-path: polygon(3% 6%, 9% 2%, 14% 5%, 22% 1%, 31% 4%, 43% 0, 52% 3%, 64% 1%, 73% 5%, 84% 2%, 91% 6%, 97% 3%, 100% 12%, 96% 21%, 99% 33%, 95% 44%, 100% 56%, 96% 68%, 99% 79%, 95% 90%, 98% 97%, 88% 95%, 79% 99%, 68% 96%, 57% 100%, 45% 96%, 34% 99%, 23% 95%, 13% 98%, 5% 94%, 1% 86%, 4% 75%, 0 63%, 4% 51%, 1% 39%, 5% 27%, 1% 16%)
+
+  .video-card
+    box-shadow: 0 0 0 3px var(--skin-bronze)
+    a.video-content
+      color: var(--ss-accent)
+      font-family: var(--ss-font-display)
+      font-size: 1.1rem
+
+// ---- Motion: petals drift down; entries rise in as they scroll into view.
+// CSS-only; browsers without view timelines just show the entries.
+@keyframes skin-33-petals
+  to
+    -webkit-mask-position: -160px 800px
+    mask-position: -160px 800px
+
+@keyframes skin-33-brush
+  from
+    opacity: 0
+    translate: 0 22px
+  to
+    opacity: 1
+    translate: 0 0
+
+@media (prefers-reduced-motion: no-preference)
+  #{$skin} main::after
+    animation: skin-33-petals 46s linear infinite
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-33-brush linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 65%

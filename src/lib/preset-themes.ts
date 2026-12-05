@@ -11,7 +11,11 @@ import { SITE_THEMES } from "./site-themes";
 const block = (sel: string, t: ThemePalette) =>
   `${sel}{${PALETTE_SLOTS.map((s) => `${paletteSlotVar(s)}:${t[s]}`).join(";")}}`;
 
-const presetCss = PRESET_THEMES.map((p) => {
+// The dssoca presets this site offers (the rest of PRESET_THEMES is unused).
+const OFFERED: readonly string[] = ["dracula", "tokyo-night"];
+export const SITE_PRESETS = PRESET_THEMES.filter((p) => OFFERED.includes(p.name));
+
+const presetCss = SITE_PRESETS.map((p) => {
   const pal = presetPalette(p.name); // single-mode presets mirror into both
   return (
     block(`[data-palette='${p.name}'][data-theme='dark']`, pal.dark) +

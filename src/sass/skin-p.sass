@@ -1,91 +1,124 @@
 // "P" skin — the structural layer of the P theme (palette lives in
-// src/lib/p-theme.ts). Blue-black night, antique gold hairlines, parchment
-// serif text, belle-époque ornament. Scoped to html[data-skin='p']; colors
-// come from the --ss-* slots only (ornaments are masks painted with them).
+// src/lib/p-theme.ts). A charcoal workshop dark over a faint drafting grid,
+// off-white Garamond, key-cap hints, hairline panels, and blood red for
+// whatever is chosen — a scratched underline and an ink blot beside it.
+// Antique gold survives as hairline ornament. Scoped to html[data-skin='p'];
+// colors come from the --ss-* slots only (ornaments are masks painted with
+// them).
 //
-// Same two scopes as skin-phantom.sass:
+// Same two scopes as the other skins:
 //   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
 //   $page — page content; routes with data-skin-plain keep palette only.
 $skin: "html[data-skin='p']"
 $page: "html[data-skin='p'] .skin-page:not([data-skin-plain])"
 
-$display: "'Cinzel Decorative', 'Cinzel', 'Literata', Georgia, serif"
-$serif: "'Literata', 'Iowan Old Style', Georgia, serif"
+$display: "'Cinzel Decorative', 'Cinzel', 'EB Garamond', Georgia, serif"
+$serif: "'EB Garamond', 'Iowan Old Style', Georgia, serif"
 $calm: cubic-bezier(.22, .61, .36, 1)
 
-// Ornaments, drawn for this theme. Used as masks so the gold stays a token.
+// Ornaments, drawn for this theme. Used as masks so the colors stay tokens.
 // Rule: a hairline that ends in a diamond between two curls.
 $rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18' preserveAspectRatio='xMaxYMid meet'%3E%3Cpath d='M0 9h196' stroke='black' stroke-width='1' fill='none'/%3E%3Cpath d='M196 9c6-8 14-8 16 0c-2 8-10 8-16 0z' fill='none' stroke='black' stroke-width='1'/%3E%3Cpath d='M212 9l7-5 7 5-7 5z' fill='black'/%3E%3Cpath d='M226 9h14' stroke='black' stroke-width='1'/%3E%3Ccircle cx='204' cy='9' r='1.4' fill='black'/%3E%3C/svg%3E")
+// Scratch: a hairline overdrawn with short pen strokes — marks the chosen tab.
+$scratch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M0 4.2h120M1 5.4l4-3M5 5.8l4-3.4M9 5.2l6-2.4M13 6.0l4-2.4M17 5.2l5-2.4M21 5.3l6-3M25 5.2l6-2.4M29 6.0l6-3.4M33 5.7l4-3.4M37 5.7l4-2.4M41 5.1l4-3M45 5.5l6-2.4M49 5.7l6-3.4M53 5.3l6-3.4M57 5.7l5-2.4M61 5.6l4-3.4M65 5.2l4-3M69 5.8l5-3M73 5.6l5-3M77 5.4l4-3.4M81 5.9l4-3.4M85 5.4l5-3M89 5.8l5-3.4M93 6.1l4-3.4M97 5.5l5-2.4M101 6.0l5-2.4M105 6.1l4-3.4M109 5.7l5-3M113 5.8l6-3' stroke='black' stroke-width='.9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+// Blot: a drop of ink with satellites — sits beside the chosen entry.
+$blot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M9 4c3-1 6 1 6 5 0 3-2 6-6 6-3 0-5-2-5-5 0-3 2-5 5-6z'/%3E%3Cpath d='M6 13l-4 5 6-3z'/%3E%3Ccircle cx='15.5' cy='4' r='1.7'/%3E%3Ccircle cx='3.5' cy='4.5' r='1.2'/%3E%3Ccircle cx='17' cy='14.5' r='1.1'/%3E%3Ccircle cx='10' cy='1.4' r='.9'/%3E%3C/svg%3E")
+// Smear: a dry brush mark, heavier at the left.
+$smear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M0 8c18-6 40-7 66-5 44 3 70-2 112 0 46 2 84 1 122 4-44 1-74 1-116 3-48 2-76 4-118 2C44 11 20 12 0 8z' fill='black'/%3E%3C/svg%3E")
 // Fine grain for the backdrop.
-$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")
+$grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")
 
 #{$skin}
-  --skin-gold-dim: color-mix(in oklab, var(--ss-accent) 58%, var(--ss-bg))
-  --skin-gold-fill: color-mix(in oklab, var(--ss-accent) 62%, var(--ss-black))
-  --skin-slate: color-mix(in oklab, var(--ss-bright-black) 42%, var(--ss-bg))
+  --skin-gold: var(--ss-yellow)
+  --skin-gold-dim: color-mix(in oklab, var(--ss-yellow) 55%, var(--ss-bg))
+  --skin-hair: color-mix(in oklab, var(--ss-bright-black) 45%, var(--ss-bg))
+  --skin-hair-hi: color-mix(in oklab, var(--ss-bright-black) 85%, var(--ss-bg))
+  --skin-panel: color-mix(in srgb, color-mix(in oklab, var(--ss-bg) 90%, var(--ss-bright-white)) 82%, transparent)
+  --skin-grid: color-mix(in srgb, var(--ss-bright-white) 3.5%, transparent)
 
-  // Backdrop: a cold glow from above, grain over the night.
+  // Backdrop: grain, a drafting grid, pale smudges in two corners.
   main
-    background-image: #{$grain}, radial-gradient(ellipse 90% 55% at 50% 0, color-mix(in srgb, var(--ss-blue) 16%, transparent), transparent 72%)
-    background-attachment: fixed, fixed
+    background-image: #{$grain}, linear-gradient(var(--skin-grid) 1px, transparent 1px), linear-gradient(90deg, var(--skin-grid) 1px, transparent 1px), radial-gradient(ellipse 38% 34% at 0% 30%, color-mix(in srgb, var(--ss-bright-white) 6%, transparent), transparent 70%), radial-gradient(ellipse 34% 40% at 100% 92%, color-mix(in srgb, var(--ss-bright-white) 6%, transparent), transparent 70%)
+    background-size: 220px 220px, 56px 56px, 56px 56px, auto, auto
+    background-attachment: fixed
 
-  // ---- Topbar: a quiet band, gold hairline, serif tabs with a diamond -----
+  // ---- Topbar: plain serif entries, key caps, a scratch under the chosen ---
   .ss-topbar
-    background: color-mix(in oklab, var(--ss-bg) 88%, var(--ss-bright-white))
-    border-bottom: 1px solid var(--skin-gold-dim)
-    box-shadow: 0 3px 0 var(--ss-black)
+    background: color-mix(in oklab, var(--ss-bg) 94%, var(--ss-bright-white))
+    border-bottom: 1px solid var(--skin-hair)
+    box-shadow: none
 
     .seg
       border-color: transparent
 
     .ws
-      gap: 10px
-      padding-left: 10px
+      gap: 18px
+      padding-inline: 14px
 
     .ws .tab
       position: relative
       font-family: #{$serif}
-      font-size: 15px
-      letter-spacing: .04em
+      font-size: 17px
+      font-weight: 500
+      letter-spacing: .03em
       text-transform: capitalize
-      color: var(--ss-fg-shine)
+      color: var(--ss-fg)
       background: none
       border: 0
-      transition: color .25s #{$calm}
+      padding-inline: 4px
+      transition: color .2s #{$calm}
 
+    // The tab digit is a real keyboard shortcut (1–4) — show it as a key cap.
     .ws .tab .n
-      display: none
+      display: inline-grid
+      place-items: center
+      width: 18px
+      height: 18px
+      margin-right: 8px
+      font-family: #{$serif}
+      font-size: 12px
+      line-height: 1
+      color: var(--ss-fg)
+      opacity: 1
+      border: 1px solid var(--skin-hair-hi)
+      background: color-mix(in oklab, var(--ss-bg) 86%, var(--ss-bright-white))
 
     .ws .tab::after
       content: ''
       position: absolute
-      left: 50%
-      bottom: 5px
-      width: 6px
-      height: 6px
+      left: 26px
+      right: 0
+      bottom: 4px
+      height: 7px
       background: var(--ss-accent)
-      transform: translateX(-50%) rotate(45deg) scale(0)
-      transition: transform .25s #{$calm}
+      -webkit-mask: #{$scratch} center / 100% 100% no-repeat
+      mask: #{$scratch} center / 100% 100% no-repeat
+      transform: scaleX(0)
+      transform-origin: left center
+      transition: transform .3s #{$calm}
 
     .ws .tab:hover
       background: none
-      color: var(--ss-accent)
+      color: var(--ss-fg-shine)
 
     .ws .tab.active
       background: none
-      color: var(--ss-accent)
       box-shadow: none
+      color: var(--ss-accent)
+
+    .ws .tab.active .n
+      color: var(--ss-fg)
 
     .ws .tab.active::after
-      transform: translateX(-50%) rotate(45deg) scale(1)
+      transform: scaleX(1)
 
   .ss-bottom-nav
-    background: color-mix(in oklab, var(--ss-bg) 88%, var(--ss-bright-white))
-    border-top: 1px solid var(--skin-gold-dim)
+    background: color-mix(in oklab, var(--ss-bg) 94%, var(--ss-bright-white))
+    border-top: 1px solid var(--skin-hair)
 
     .tab .label
       font-family: #{$serif}
-      letter-spacing: .04em
+      letter-spacing: .03em
 
 // ---- Page content ----------------------------------------------------------
 #{$page}
@@ -93,16 +126,17 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   --ss-font-subhead: #{$serif}
   --ss-font-body: #{$serif}
   --ss-font-alt: #{$serif}
-  --ss-fg-on-primary: var(--ss-bright-white)
-  --ss-shadow-1: 0 0 0 1px var(--skin-gold-dim)
+  --ss-shadow-1: 0 0 0 1px var(--skin-hair)
   --ss-shadow-2: 0 12px 30px color-mix(in srgb, var(--ss-black) 70%, transparent)
   --ss-ease: #{$calm}
   font-family: var(--ss-font-body)
-  line-height: 1.55
-  letter-spacing: .01em
+  // Garamond runs small — lift it so body copy matches the other themes.
+  font-size: 1.1rem
+  line-height: 1.5
+  letter-spacing: .005em
 
-  // Headings: thin decorative capitals, an oversized initial, and a gold rule
-  // that ends in a diamond.
+  // Headings: decorative capitals with an oversized initial, a red smear
+  // under the start of the line, and the gold rule that ends in a diamond.
   .ss-heading,
   h1.font-boston,
   h2.font-boston
@@ -114,10 +148,22 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     letter-spacing: .03em
     line-height: 1.15
     color: var(--ss-fg-shine)
-    text-shadow: none
+    text-shadow: 0 0 18px color-mix(in srgb, var(--ss-bright-white) 22%, transparent)
     padding-bottom: .55em
     margin-top: .4em
     margin-bottom: .7em
+
+    &::before
+      content: ''
+      position: absolute
+      left: -14px
+      bottom: 2px
+      width: min(110%, 340px)
+      height: 16px
+      background: linear-gradient(90deg, color-mix(in srgb, var(--ss-accent) 80%, transparent), color-mix(in srgb, var(--ss-accent) 25%, transparent) 70%, transparent)
+      -webkit-mask: #{$smear} left center / 100% 100% no-repeat
+      mask: #{$smear} left center / 100% 100% no-repeat
+      filter: blur(.6px)
 
     &::after
       content: ''
@@ -126,74 +172,65 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
       bottom: 0
       width: 240px
       height: 18px
-      background: var(--ss-accent)
+      background: var(--skin-gold)
       -webkit-mask: #{$rule} left center / 100% 100% no-repeat
       mask: #{$rule} left center / 100% 100% no-repeat
 
     &::first-letter
       font-size: 1.4em
-      color: var(--ss-accent)
 
-  // dssoca's accent bar behind the heading text would fight the gold rule.
+  // dssoca's accent bar behind the heading text would fight the rule. (It is
+  // the heading's .txt pseudo, not the heading's own ::before used above.)
   .ss-heading .txt::before
     display: none
 
   // CutoutTitle keeps its per-letter spans; give the page title's initial the
-  // same oversized gold capital (::first-letter can't see through them).
+  // same oversized capital (::first-letter can't see through them).
   .cutout .w:first-child .l:first-child
     font-size: 1.4em
-    color: var(--ss-accent)
 
-  // Links: gold, hairline underline, warming to white.
+  // Links: lit text on a gold hairline; red when chosen.
   .ss-link,
   .info a,
   .experience a
-    color: var(--ss-accent)
+    color: var(--ss-fg-shine)
     text-decoration: none
     border: 0
     border-bottom: 1px solid var(--skin-gold-dim)
-    transition: color .25s #{$calm}, border-color .25s #{$calm}
+    transition: color .2s #{$calm}, border-color .2s #{$calm}
 
     &:hover,
     &:focus-visible
-      color: var(--ss-fg-shine)
+      color: var(--ss-accent)
       border-bottom-color: var(--ss-accent)
 
-  // Panels: a double frame (gold hairline, slate inner line) with a diamond
-  // set into two opposite corners.
+  // Panels: a flat charcoal sheet with a hairline edge and a hatched corner.
+  // The chosen one takes a red edge, like a selected slot.
   article.card,
-  .post,
   .experience
     position: relative
-    background: color-mix(in srgb, var(--ss-black) 72%, transparent)
-    border: 1px solid var(--skin-gold-dim)
-    box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--ss-black) 72%, transparent), inset 0 0 0 6px var(--skin-slate)
+    background: var(--skin-panel)
+    border: 1px solid var(--skin-hair)
+    box-shadow: none
     filter: none
-    padding: 26px 30px
-    transition: border-color .3s #{$calm}, transform .3s #{$calm}
+    padding: 24px 28px
+    transition: border-color .2s #{$calm}, box-shadow .2s #{$calm}
 
-    &::before,
     &::after
       content: ''
       position: absolute
-      width: 9px
-      height: 9px
-      background: var(--ss-bg)
-      border: 1px solid var(--ss-accent)
-      transform: rotate(45deg)
+      right: 0
+      bottom: 0
+      width: 84px
+      height: 84px
       pointer-events: none
-
-    &::before
-      top: -5px
-      left: -5px
-
-    &::after
-      right: -5px
-      bottom: -5px
+      background: repeating-linear-gradient(135deg, var(--skin-hair) 0 1px, transparent 1px 6px)
+      -webkit-mask-image: linear-gradient(135deg, transparent 55%, black)
+      mask-image: linear-gradient(135deg, transparent 55%, black)
 
     &:hover
       border-color: var(--ss-accent)
-      transform: translateY(-2px)
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ss-accent) 45%, transparent), 0 0 22px color-mix(in srgb, var(--ss-accent) 14%, transparent)
 
   .experience
     margin-top: 22px
@@ -202,67 +239,129 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   .experience a
     width: fit-content
 
+  // Panel titles carry a short bar at the left, like an item sheet's header.
+  article.card h3,
+  .experience h3
+    font-family: var(--ss-font-body)
+    font-weight: 600
+    letter-spacing: .02em
+    color: var(--ss-fg-shine)
+    padding-left: 11px
+    border-left: 3px solid var(--skin-hair-hi)
+
+  article.card h3
+    font-size: 22px
+    line-height: 1.2
+
+  article.card:hover h3,
+  .experience:hover h3
+    border-left-color: var(--ss-accent)
+
+  article.card p,
+  article.card ul.features li
+    font-size: 1rem
+    line-height: 1.38
+
+  .experience .justify-between > span
+    color: var(--ss-fg-faint)
+
+  // Rows: a band between two hairlines whose ends dissolve into hatching.
+  // Choosing one turns its title red and drops the blot beside it.
+  .post
+    position: relative
+    background: repeating-linear-gradient(115deg, var(--skin-hair) 0 1px, transparent 1px 7px) left / 64px 100% no-repeat, repeating-linear-gradient(115deg, var(--skin-hair) 0 1px, transparent 1px 7px) right / 64px 100% no-repeat, var(--skin-panel)
+    border: 0
+    border-block: 1px solid var(--skin-hair)
+    filter: none
+    padding: 10px 64px
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent)
+    mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent)
+
+  .post h2
+    position: relative
+    font-family: var(--ss-font-body)
+    font-size: 1.25rem
+    font-weight: 500
+    letter-spacing: .02em
+    color: var(--ss-fg-shine)
+    transition: color .2s #{$calm}
+
+    &::before
+      content: ''
+      position: absolute
+      left: -26px
+      top: .1em
+      width: 18px
+      height: 18px
+      background: var(--ss-accent)
+      -webkit-mask: #{$blot} center / contain no-repeat
+      mask: #{$blot} center / contain no-repeat
+      opacity: 0
+      scale: .5
+      transition: opacity .2s #{$calm}, scale .25s #{$calm}
+
+  .post:hover h2,
+  .post:focus-visible h2
+    color: var(--ss-accent)
+
+    &::before
+      opacity: 1
+      scale: 1
+
   .post header span
     white-space: nowrap
     padding-left: 12px
+    color: var(--ss-fg-faint)
 
-  .post h2,
-  article.card h3,
-  .experience h3
-    font-family: var(--ss-font-display)
-    font-weight: 400
-    letter-spacing: .04em
-    color: var(--ss-fg-shine)
+  // The larger serif copy would otherwise push the card past its column
+  // (a bare 1fr track grows to its content's min-content width).
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
 
-  article.card h3
-    font-size: 20px
-    line-height: 1.25
-
-  .post:hover h2
-    color: var(--ss-accent)
+  article.card > section
+    min-width: 0
 
   article.card .thumb
-    border: 1px solid var(--skin-gold-dim)
-    border-radius: 6px
+    border: 1px solid var(--skin-hair-hi)
+    outline: 1px solid var(--skin-hair)
+    outline-offset: 3px
 
-  // Buttons: an antique-gold plate with a dashed inner line.
+  // Buttons: a key cap.
   .ss-btn,
   article.card a.btn
-    background: var(--skin-gold-fill)
-    color: var(--ss-bright-white)
-    border: 1px solid var(--ss-accent)
-    outline: 1px dashed color-mix(in srgb, var(--ss-bright-white) 55%, transparent)
-    outline-offset: -4px
+    background: color-mix(in oklab, var(--ss-bg) 84%, var(--ss-bright-white))
+    color: var(--ss-fg-shine)
+    border: 1px solid var(--skin-hair-hi)
     opacity: 1
-    padding: 9px 16px
+    padding: 6px 14px
     font-family: var(--ss-font-body)
-    letter-spacing: .12em
+    letter-spacing: .1em
     text-transform: uppercase
-    transition: background-color .25s #{$calm}
+    transition: border-color .2s #{$calm}, color .2s #{$calm}
 
     &:hover,
     &:focus-visible
-      background: var(--ss-accent)
+      background: color-mix(in oklab, var(--ss-bg) 84%, var(--ss-bright-white))
       border-color: var(--ss-accent)
-      color: var(--ss-black)
-      svg
-        filter: invert(1)
+      color: var(--ss-accent)
 
-  // Home: the portrait sits under an arch; media cards are framed plates.
-  .image
-    border-radius: 999px 999px 6px 6px
-    border: 1px solid var(--ss-accent)
-    box-shadow: 0 0 0 5px var(--ss-bg), 0 0 0 6px var(--skin-slate)
-
+  // Home: the portrait and the media cards are slot tiles — a square in a
+  // thin double frame that turns red when chosen.
+  .image,
   .video-card
-    border-radius: 6px
-    border: 1px solid var(--skin-gold-dim)
-    box-shadow: 0 0 0 5px var(--ss-bg), 0 0 0 6px var(--skin-slate)
-    overflow: hidden
-    a.video-content
-      color: var(--ss-fg-shine)
-      font-family: var(--ss-font-display)
-      letter-spacing: .04em
+    border: 1px solid var(--skin-hair-hi)
+    outline: 1px solid var(--skin-hair)
+    outline-offset: 4px
+    transition: border-color .2s #{$calm}, outline-color .2s #{$calm}, transform .35s #{$calm}
+
+    &:hover
+      border-color: var(--ss-accent)
+      outline-color: color-mix(in srgb, var(--ss-accent) 50%, transparent)
+
+  .video-card a.video-content
+    color: var(--ss-fg-shine)
+    font-family: var(--ss-font-display)
+    letter-spacing: .04em
 
 // ---- Motion: panels rise out of the dark as they scroll into view.
 // Scroll-driven and CSS-only; browsers without view timelines just show them.
