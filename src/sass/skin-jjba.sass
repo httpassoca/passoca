@@ -1,0 +1,761 @@
+// "JJBA" skin — the structural layer of the JJBA theme (palette lives in
+// src/lib/jjba-theme.ts). A violet-charcoal portal page ruled into faint
+// columns; page titles sit on harlequin colour bands that bleed in from the
+// left edge and end in a diagonal cut, each page in its own clashing pair
+// (magenta/teal, violet/yellow, blue/magenta, teal/yellow); panels with
+// notched corners and a screentoned colour block knocked out behind them;
+// star bullets, slash-separated nav, speed lines, and abstract heavy glyphs
+// drifting up the margins. Scoped to html[data-skin='jjba']; colours come from
+// the --ss-* slots only (shapes are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='jjba']"
+$page: "html[data-skin='jjba'] .skin-page:not([data-skin-plain])"
+
+$display: "'Dela Gothic One', 'Arial Black', Impact, sans-serif"
+$serif: "'Jacques Francois', 'Iowan Old Style', Georgia, serif"
+$slab: "'Josefin Slab', 'Rockwell', Georgia, serif"
+$body: "'Zen Kaku Gothic New', system-ui, -apple-system, 'Segoe UI', sans-serif"
+$pop: cubic-bezier(.25, 1.4, .4, 1)
+$ease: cubic-bezier(.2, .7, .2, 1)
+
+// ---- Shapes, drawn for this theme and used as masks ------------------------
+// Five-point star (the bullet / ornament).
+$star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .8l3.2 7.3 7.9.7-6 5.2 1.8 7.8L12 17.7l-6.9 4.1 1.8-7.8-6-5.2 7.9-.7z'/%3E%3C/svg%3E")
+// Notched panel: rectangle with quarter-circle bites out of each corner.
+@function notch($r: 12px)
+  @return radial-gradient(circle at 0 0, transparent #{$r}, black calc(#{$r} + .5px)) 0 0 / 51% 51% no-repeat, radial-gradient(circle at 100% 0, transparent #{$r}, black calc(#{$r} + .5px)) 100% 0 / 51% 51% no-repeat, radial-gradient(circle at 0 100%, transparent #{$r}, black calc(#{$r} + .5px)) 0 100% / 51% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent #{$r}, black calc(#{$r} + .5px)) 100% 100% / 51% 51% no-repeat
+// Heavy abstract "sound" glyphs — a bent hook and a zig, each with two ticks.
+// Nonsense shapes, not lettering: they only carry the rhythm of a drawn SFX.
+$glyphs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='900' viewBox='0 0 200 900'%3E%3Cdefs%3E%3Cg id='g'%3E%3Cpath d='M2 18L40 4l10 22-16 4 12 34-30 8 4-24-14 2z'/%3E%3Cpath d='M52 0l9 3-6 14-8-3zM64 5l8 3-6 14-8-3z'/%3E%3C/g%3E%3Cg id='h'%3E%3Cpath d='M0 30L16 6l12 16L42 2l14 20-10 8-6-9-14 20-12-15-8 12z'/%3E%3Cpath d='M52 30l9 3-6 14-8-3zM64 35l8 3-6 14-8-3z'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23g' transform='translate(34 70) rotate(-14) scale(1.35)'/%3E%3Cuse href='%23h' transform='translate(112 290) rotate(9) scale(.8)'/%3E%3Cuse href='%23h' transform='translate(26 500) rotate(-4) scale(1.15)'/%3E%3Cuse href='%23g' transform='translate(104 700) rotate(11) scale(1.05)'/%3E%3C/svg%3E")
+
+#{$skin}
+  --jj-panel: color-mix(in oklab, var(--ss-bg) 86%, var(--ss-magenta))
+  --jj-ink: var(--ss-black)
+  --jj-rule: color-mix(in srgb, var(--ss-fg) 6%, transparent)
+
+  main
+    isolation: isolate
+    // The portal's dark page, ruled into faint columns.
+    background-color: var(--ss-bg)
+    background-image: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--jj-rule) calc(20% - 1px) 20%)
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      inset: 0
+      z-index: -1
+      pointer-events: none
+
+    // Screentone: dot fields thrown into two opposite corners on a diagonal.
+    &::before
+      background: radial-gradient(circle, var(--ss-accent) 1.3px, transparent 1.9px) 0 0 / 9px 9px, radial-gradient(circle, var(--ss-cyan) 1.1px, transparent 1.6px) 4px 4px / 9px 9px
+      opacity: .42
+      -webkit-mask: linear-gradient(215deg, black 0, transparent 34%), linear-gradient(35deg, black 0, transparent 26%)
+      mask: linear-gradient(215deg, black 0, transparent 34%), linear-gradient(35deg, black 0, transparent 26%)
+
+    // The heavy glyphs, up both margins (the right column runs half a tile
+    // lower so the two sides never line up).
+    &::after
+      background: var(--ss-magenta)
+      opacity: .3
+      -webkit-mask: #{$glyphs} 0 0 / 200px 900px repeat-y, #{$glyphs} 100% 450px / 200px 900px repeat-y
+      mask: #{$glyphs} 0 0 / 200px 900px repeat-y, #{$glyphs} 100% 450px / 200px 900px repeat-y
+
+  // ---- Topbar: black bar over a magenta + teal double rule; tracked slab
+  // capitals split by slashes; the chosen one gets a star.
+  .ss-topbar
+    background: var(--ss-black)
+    border-bottom: 3px solid var(--ss-accent)
+    box-shadow: 0 3px 0 var(--ss-cyan)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      gap: 14px
+      padding-inline: 14px
+      align-items: center
+
+    .ws .tab
+      position: relative
+      font-family: #{$slab}
+      font-weight: 600
+      font-size: 15px
+      letter-spacing: .16em
+      text-transform: uppercase
+      color: var(--ss-fg)
+      background: transparent
+      border: 0
+      box-shadow: none
+      padding: 6px 4px 4px 18px
+      transition: color .2s #{$ease}
+
+      // Star slot (shown on the chosen tab).
+      &::after
+        content: ''
+        position: absolute
+        left: 0
+        top: 50%
+        width: 12px
+        height: 12px
+        margin-top: -7px
+        background: var(--ss-accent)
+        -webkit-mask: #{$star} center / contain no-repeat
+        mask: #{$star} center / contain no-repeat
+        scale: 0
+        transition: scale .3s #{$pop}
+
+    // Portal-style slash between items.
+    .ws .tab + .tab::before
+      content: '/'
+      position: absolute
+      left: -12px
+      color: var(--ss-bright-black)
+      letter-spacing: 0
+      font-weight: 400
+
+    .ws .tab .n
+      font-family: #{$slab}
+      font-size: 11px
+      letter-spacing: 0
+      vertical-align: super
+      color: var(--ss-cyan)
+      opacity: 1
+      margin-right: 6px
+
+    .ws .tab:hover
+      color: var(--ss-yellow)
+      background: transparent
+
+      &::after
+        scale: .7
+
+    .ws .tab.active
+      color: var(--ss-bright-white)
+      background: transparent
+      box-shadow: inset 0 -2px 0 var(--ss-cyan)
+
+      &::after
+        scale: 1
+
+  .ss-bottom-nav
+    background: var(--ss-black)
+    border-top: 3px solid var(--ss-accent)
+    box-shadow: 0 -3px 0 var(--ss-cyan)
+
+    .tab
+      color: var(--ss-fg)
+
+    .tab .label
+      font-family: #{$slab}
+      font-weight: 600
+      letter-spacing: .12em
+      text-transform: uppercase
+
+    .tab.active
+      background: transparent
+      color: var(--ss-accent)
+
+  :focus-visible
+    outline: 2px solid var(--ss-yellow)
+    outline-offset: 3px
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$display}
+  --ss-font-subhead: #{$serif}
+  --ss-font-body: #{$body}
+  --ss-font-alt: #{$slab}
+  --ss-fg-on-primary: var(--ss-black)
+  --ss-shadow-1: 4px 4px 0 var(--ss-black)
+  --ss-shadow-2: 8px 8px 0 var(--ss-black)
+  --ss-ease: #{$pop}
+  // Each page is its own colour pairing (the band and its clashing stripe).
+  --jj-band: var(--ss-accent)
+  --jj-clash: var(--ss-cyan)
+  font-family: var(--ss-font-body)
+  line-height: 1.6
+  // Bleeding bands and offset blocks must not widen the page.
+  overflow-x: clip
+
+  &:has(.experience)
+    --jj-band: var(--ss-magenta)
+    --jj-clash: var(--ss-yellow)
+
+  &:has(.projects-grid)
+    --jj-band: var(--ss-blue)
+    --jj-clash: var(--ss-accent)
+
+  &:has(.post),
+  &:has(.blog)
+    --jj-band: var(--ss-cyan)
+    --jj-clash: var(--ss-yellow)
+
+  // ---- Titles: heavy slanted capitals, inked, on a harlequin band that comes
+  // in from the left edge and stops on a diagonal cut; a star pinned to the
+  // cut.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    position: relative
+    isolation: isolate
+    width: fit-content
+    max-width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    font-style: normal
+    text-transform: uppercase
+    letter-spacing: .02em
+    line-height: 1.05
+    color: var(--ss-bright-white)
+    -webkit-text-stroke: .12em var(--jj-ink)
+    paint-order: stroke fill
+    text-shadow: .07em .07em 0 var(--jj-ink)
+    transform: skewX(-9deg)
+    padding: .28em 1.6em .32em .1em
+    margin-top: .7em
+    margin-bottom: .8em
+
+    // The band (harlequin: two crossing sets of translucent stripes over the
+    // pair colour) with the clashing stripe along its foot.
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      bottom: 0
+      left: -100vw
+      right: 0
+      z-index: -1
+      background: repeating-linear-gradient(62deg, color-mix(in srgb, var(--jj-ink) 22%, transparent) 0 14px, transparent 14px 28px), repeating-linear-gradient(-62deg, color-mix(in srgb, var(--jj-ink) 22%, transparent) 0 14px, transparent 14px 28px), color-mix(in oklab, var(--jj-band) 78%, var(--jj-ink))
+      border-bottom: 5px solid var(--jj-clash)
+      clip-path: polygon(0 0, 100% 0, calc(100% - .9em) 100%, 0 100%)
+      transition: filter .4s #{$ease}
+
+    // Star on the cut.
+    &::after
+      content: ''
+      position: absolute
+      right: -.15em
+      top: -.25em
+      width: .62em
+      height: .62em
+      background: var(--ss-yellow)
+      -webkit-mask: #{$star} center / contain no-repeat
+      mask: #{$star} center / contain no-repeat
+      rotate: 14deg
+      transition: rotate .5s #{$pop}
+
+    &:hover::after
+      rotate: 86deg
+
+  h2.font-boston
+    font-size: 1.5rem
+
+  // dssoca's accent bar behind the heading text would fight the band.
+  .ss-heading .txt::before
+    display: none
+
+  // Cut-out titles: letters slam in one by one and sit at small offsets.
+  .cutout
+    display: inline
+  .cutout .w
+    display: inline-block
+    white-space: nowrap
+  .cutout .l
+    display: inline-block
+    translate: 0 calc(var(--y) * .6)
+
+  // ---- Links: teal ink over a magenta rule; a hit floods them yellow.
+  .ss-link,
+  .info a,
+  .experience a
+    color: var(--ss-cyan)
+    font-weight: 700
+    text-decoration: none
+    border: 0
+    box-shadow: inset 0 -2px 0 var(--ss-accent)
+    transition: color .15s, box-shadow .2s #{$pop}
+
+    &:hover,
+    &:focus-visible
+      color: var(--jj-ink)
+      box-shadow: inset 0 -1.5em 0 var(--ss-yellow)
+
+  // ---- Panels: a notched face with a double keyline; behind it, the page's
+  // band colour in screentone, knocked out down-right like a pop-art block.
+  article.card,
+  .experience
+    position: relative
+    isolation: isolate
+    background: none
+    border: 0
+    filter: none
+    padding: 28px 30px
+    transition: translate .3s #{$pop}
+
+    &::before,
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      pointer-events: none
+      -webkit-mask: notch(14px)
+      mask: notch(14px)
+
+    &::before
+      z-index: -1
+      background: var(--jj-panel)
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ss-fg) 30%, transparent), inset 0 0 0 7px var(--jj-panel), inset 0 0 0 8px color-mix(in srgb, var(--ss-fg) 14%, transparent)
+
+    &::after
+      z-index: -2
+      translate: 10px 10px
+      background: radial-gradient(circle, color-mix(in srgb, var(--jj-ink) 55%, transparent) 1.4px, transparent 1.9px) 0 0 / 7px 7px, var(--jj-band)
+      transition: translate .3s #{$pop}, background-color .4s #{$ease}
+
+    &:hover
+      translate: -3px -3px
+
+      &::after
+        translate: 15px 15px
+        background-color: var(--jj-clash)
+
+  .experience
+    margin-top: 34px
+
+  .experience a
+    width: fit-content
+
+  article.card h3,
+  .experience h3,
+  .post h2
+    font-family: #{$serif}
+    font-weight: 400
+    text-transform: uppercase
+    letter-spacing: .08em
+    color: var(--ss-bright-white)
+    transition: color .2s
+
+  article.card h3
+    font-size: 21px
+    line-height: 1.25
+
+  .experience h3
+    font-size: 1.15rem
+
+  article.card:hover h3,
+  .experience:hover h3,
+  .post:hover h2
+    color: var(--ss-accent)
+
+  article.card p,
+  article.card ul.features li
+    line-height: 1.5
+
+  // Feature bullets become small teal stars.
+  article.card ul.features li,
+  .experience ul li
+    position: relative
+
+  article.card ul.features li::before
+    content: ''
+    position: absolute
+    left: -16px
+    top: .45em
+    width: 10px
+    height: 10px
+    background: var(--ss-cyan)
+    -webkit-mask: #{$star} center / contain no-repeat
+    mask: #{$star} center / contain no-repeat
+
+  // Dates: slab capitals, portal-style.
+  .post header span,
+  .experience .justify-between > span
+    font-family: #{$slab}
+    font-weight: 600
+    font-size: .95rem
+    letter-spacing: .12em
+    text-transform: uppercase
+    white-space: nowrap
+    color: var(--ss-cyan)
+
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+
+  article.card > section
+    min-width: 0
+
+  article.card .thumb
+    border: 2px solid var(--jj-ink)
+    box-shadow: 5px 5px 0 var(--jj-clash)
+
+  // ---- Buttons: a parallelogram plate, magenta, flipping to teal.
+  .ss-btn,
+  article.card a.btn
+    background: var(--ss-accent)
+    color: var(--jj-ink)
+    border: 0
+    border-radius: 0
+    opacity: 1
+    padding: 7px 22px
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%)
+    font-family: #{$slab}
+    font-weight: 700
+    letter-spacing: .12em
+    text-transform: uppercase
+    transition: background-color .15s, translate .2s #{$pop}
+
+    span
+      font-size: 14px
+
+    svg
+      filter: brightness(0)
+
+    &:hover,
+    &:focus-visible
+      background: var(--ss-cyan)
+      color: var(--jj-ink)
+      border: 0
+      translate: 3px 0
+
+  // ---- Blog list: the motto is a narration caption; the bare year labels
+  // between rows become big outlined numerals.
+  .ss-heading + i
+    display: block
+    width: fit-content
+    max-width: 100%
+    padding: 8px 16px
+    background: var(--ss-fg)
+    color: var(--jj-ink)
+    box-shadow: 0 0 0 2px var(--jj-ink), 6px 6px 0 2px var(--jj-clash)
+    rotate: -.6deg
+    margin-bottom: 18px
+
+  .flex-col:has(> .post)
+    font-family: var(--ss-font-display)
+    font-size: 1.9rem
+    line-height: 1.1
+    letter-spacing: .04em
+    color: transparent
+    -webkit-text-stroke: 1.5px var(--jj-clash)
+
+    > .post
+      font-family: var(--ss-font-body)
+      font-size: 18px
+      line-height: 1.5
+      letter-spacing: 0
+      color: var(--ss-fg)
+      -webkit-text-stroke: 0
+
+  // ---- Blog rows: a slanted strip with a star; speed lines rush in on hover.
+  .post
+    position: relative
+    isolation: isolate
+    background: none
+    border: 0
+    filter: none
+    padding: 10px 34px 10px 44px
+    transition: translate .25s #{$pop}
+
+    &::before
+      content: ''
+      position: absolute
+      inset: 0
+      z-index: -2
+      background: var(--jj-panel)
+      border-left: 5px solid var(--jj-band)
+      clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%)
+      transition: border-color .2s
+
+    // Speed lines, swept from the right edge.
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      z-index: -1
+      background: repeating-linear-gradient(180deg, transparent 0 5px, color-mix(in srgb, var(--jj-clash) 55%, transparent) 5px 6px, transparent 6px 11px, color-mix(in srgb, var(--ss-fg) 22%, transparent) 11px 12px)
+      -webkit-mask: linear-gradient(270deg, black, transparent 70%)
+      mask: linear-gradient(270deg, black, transparent 70%)
+      clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%)
+      opacity: 0
+      translate: 40px 0
+      transition: opacity .2s, translate .35s #{$pop}
+
+    &:hover
+      translate: 8px 0
+
+      &::before
+        border-left-color: var(--jj-clash)
+
+      &::after
+        opacity: 1
+        translate: 0 0
+
+  .post .body
+    position: relative
+
+    // Star bullet.
+    &::before
+      content: ''
+      position: absolute
+      left: -26px
+      top: 14px
+      width: 14px
+      height: 14px
+      background: var(--ss-accent)
+      -webkit-mask: #{$star} center / contain no-repeat
+      mask: #{$star} center / contain no-repeat
+      transition: rotate .4s #{$pop}
+
+  .post:hover .body::before
+    rotate: 72deg
+
+  .post h2
+    font-size: 1.05rem
+
+  .post header span
+    padding-left: 14px
+
+  // Tags: magenta slab capitals split by slashes.
+  .post .tags li
+    font-family: #{$slab}
+    font-weight: 700
+    font-size: .75rem
+    letter-spacing: .14em
+    text-transform: uppercase
+    color: var(--ss-accent)
+
+    + li::before
+      content: '/ '
+      color: var(--ss-bright-black)
+
+  // ---- Home: the portrait cut on two diagonals, its frame knocked out twice
+  // in the clashing pair.
+  .image
+    overflow: visible
+    filter: drop-shadow(8px 8px 0 var(--jj-band)) drop-shadow(-6px -6px 0 var(--jj-clash))
+
+    img
+      clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%)
+
+  // The intro under the home title becomes two stacked narration captions:
+  // pale boxes, inked text, knocked out on the clashing colour.
+  .ss-container > .info:first-child > p
+    width: fit-content
+    max-width: 100%
+    padding: 10px 16px
+    margin-top: 10px
+    background: var(--ss-fg)
+    color: var(--jj-ink)
+    box-shadow: 0 0 0 2px var(--jj-ink), 6px 6px 0 2px var(--jj-clash)
+    rotate: -.6deg
+
+    & + p
+      margin-left: auto
+      margin-top: 14px
+      rotate: .7deg
+      box-shadow: 0 0 0 2px var(--jj-ink), 6px 6px 0 2px var(--jj-band)
+
+    a
+      color: var(--jj-ink)
+      box-shadow: inset 0 -3px 0 var(--ss-accent)
+
+  // Book covers jump forward when pointed at.
+  .ss-container > .flex-wrap img
+    transition: translate .25s #{$pop}, rotate .25s #{$pop}, box-shadow .25s
+
+    &:hover
+      translate: 0 -6px
+      rotate: -3deg
+      box-shadow: 6px 6px 0 var(--jj-band)
+
+  .video-card
+    position: relative
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%)
+    box-shadow: inset 0 0 0 3px var(--jj-ink)
+
+    a.video-content
+      font-family: var(--ss-font-display)
+      font-size: 1.2rem
+      text-transform: uppercase
+      color: var(--ss-bright-white)
+      -webkit-text-stroke: .1em var(--jj-ink)
+      paint-order: stroke fill
+      background: repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--jj-band) 30%, transparent) 0 3deg, transparent 3deg 9deg)
+
+  // ---- Blog post: the title is the portal's page band, full width and
+  // centred between two stars; section heads get a star and a long rule.
+  .blog > h1
+    position: relative
+    isolation: isolate
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    text-transform: uppercase
+    font-size: clamp(1.35rem, 3.2vw, 1.9rem)
+    line-height: 1.15
+    color: var(--ss-bright-white)
+    -webkit-text-stroke: .1em var(--jj-ink)
+    paint-order: stroke fill
+    text-shadow: .07em .07em 0 var(--jj-ink)
+    padding: .8em 2.4em
+    margin-top: 0
+
+    &::before
+      content: ''
+      position: absolute
+      inset: 0
+      z-index: -1
+      background: repeating-linear-gradient(62deg, color-mix(in srgb, var(--jj-ink) 22%, transparent) 0 14px, transparent 14px 28px), repeating-linear-gradient(-62deg, color-mix(in srgb, var(--jj-ink) 22%, transparent) 0 14px, transparent 14px 28px), color-mix(in oklab, var(--jj-band) 78%, var(--jj-ink))
+      border-bottom: 5px solid var(--jj-clash)
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%)
+
+    // A star either side of the title (two layers of one mask).
+    &::after
+      content: ''
+      position: absolute
+      inset: 0 .9em
+      pointer-events: none
+      background: var(--ss-yellow)
+      -webkit-mask: #{$star} 0 50% / .7em .7em no-repeat, #{$star} 100% 50% / .7em .7em no-repeat
+      mask: #{$star} 0 50% / .7em .7em no-repeat, #{$star} 100% 50% / .7em .7em no-repeat
+
+  .blog > .info
+    text-align: center
+    font-family: #{$slab}
+    font-weight: 700
+    letter-spacing: .16em
+    text-transform: uppercase
+    color: var(--ss-cyan)
+
+  .blog > h2
+    font-family: #{$serif}
+    font-weight: 400
+    text-transform: uppercase
+    letter-spacing: .07em
+    color: var(--ss-bright-white)
+    padding-bottom: 10px
+    // Rule: magenta, fading out, with a diamond on it.
+    background: linear-gradient(90deg, var(--ss-accent), transparent) 0 100% / 100% 1px no-repeat, linear-gradient(45deg, transparent 35%, var(--ss-accent) 35% 65%, transparent 65%) 60px calc(100% + 4px) / 10px 10px no-repeat
+
+    .heading-link
+      color: var(--ss-accent)
+      opacity: 1
+
+  .blog p
+    letter-spacing: 0
+    line-height: 1.7
+
+  .blog blockquote
+    position: relative
+    margin: 18px 0
+    padding: 4px 20px 14px
+    border-left: 5px solid var(--ss-accent)
+    background: radial-gradient(circle, color-mix(in srgb, var(--ss-cyan) 28%, transparent) 1px, transparent 1.5px) 0 0 / 7px 7px, var(--jj-panel)
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)
+
+  .blog li::before
+    border-bottom-color: var(--ss-accent)
+
+// ---- Motion ----------------------------------------------------------------
+// Glyphs drift up the margins with a menacing shudder; title letters slam in;
+// a band hit runs the colour wheel (the series' colour shifts); panels pop in
+// as they scroll into view.
+@keyframes jj-drift
+  to
+    -webkit-mask-position: 0 -900px, 100% -450px
+    mask-position: 0 -900px, 100% -450px
+
+@keyframes jj-shudder
+  0%, 100%
+    translate: 0 0
+  25%
+    translate: 1.5px -1px
+  50%
+    translate: -1px 1px
+  75%
+    translate: 1px 1.5px
+
+@keyframes jj-slam
+  from
+    opacity: 0
+    scale: 2.4
+    rotate: -12deg
+  60%
+    opacity: 1
+    scale: .9
+  to
+    opacity: 1
+    scale: 1
+    rotate: 0deg
+
+@keyframes jj-shift
+  to
+    filter: hue-rotate(360deg)
+
+@keyframes jj-pop
+  from
+    opacity: 0
+    scale: .92
+    rotate: -1.5deg
+  to
+    opacity: 1
+    scale: 1
+    rotate: 0deg
+
+@media (prefers-reduced-motion: no-preference)
+  #{$skin} main::after
+    animation: jj-drift 70s linear infinite, jj-shudder .35s steps(1) infinite
+
+  #{$page}
+    .cutout .l
+      animation: jj-slam .5s #{$ease} both
+      animation-delay: calc(var(--i) * 45ms + .1s)
+
+    .ss-heading:hover::before,
+    h1.font-boston:hover::before,
+    h2.font-boston:hover::before,
+    .blog > h1:hover::before
+      animation: jj-shift 1.6s linear infinite
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .experience,
+      .video-card
+        animation: jj-pop linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 60%
+
+@media (max-width: 767px)
+  #{$skin} main::after
+    opacity: .16
+
+  // Long date ranges wrap under the title instead of running off the panel.
+  #{$page} .experience .justify-between
+    flex-wrap: wrap
+    gap: 4px 12px
+
+  #{$page} .experience .justify-between > span
+    white-space: normal
+
+  // Narrow rows: tighter tracking, tags wrap as whole words.
+  #{$page} .post
+    padding: 10px 24px 10px 40px
+
+  #{$page} .post h2
+    font-size: .95rem
+    letter-spacing: .04em
+
+  #{$page} .post .tags
+    flex-wrap: wrap
+    gap: 2px 6px
+
+  #{$page} .post .tags li
+    letter-spacing: .08em
+    white-space: nowrap

@@ -7,6 +7,7 @@ import { HUNTER_ID, HUNTER_PALETTE, HUNTER_FONTS_HREF, HUNTER_SWATCH } from "./h
 import { WOLF_ID, WOLF_PALETTE, WOLF_FONTS_HREF } from "./wolf-theme";
 import { LEAGUE_ID, LEAGUE_PALETTE, LEAGUE_FONTS_HREF } from "./league-theme";
 import { SNAKE_ID, SNAKE_PALETTE, SNAKE_FONTS_HREF } from "./snake-theme";
+import { JJBA_ID, JJBA_PALETTE, JJBA_FONTS_HREF } from "./jjba-theme";
 
 // Site-only themes: palette + skin (structural CSS in src/sass/skin-<id>.sass,
 // scoped to html[data-skin='<id>']). All dark-only. The theme store appends
@@ -29,6 +30,7 @@ export const SITE_THEMES = [
   { id: WOLF_ID, label: "Wolf", palette: WOLF_PALETTE, fontsHref: WOLF_FONTS_HREF },
   { id: LEAGUE_ID, label: "League", palette: LEAGUE_PALETTE, fontsHref: LEAGUE_FONTS_HREF },
   { id: SNAKE_ID, label: "Snake", palette: SNAKE_PALETTE, fontsHref: SNAKE_FONTS_HREF },
+  { id: JJBA_ID, label: "JJBA", palette: JJBA_PALETTE, fontsHref: JJBA_FONTS_HREF },
 ] as const satisfies readonly SiteTheme[];
 
 export type SiteThemeName = (typeof SITE_THEMES)[number]["id"];
