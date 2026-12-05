@@ -3,6 +3,7 @@ import { PHANTOM_ID, PHANTOM_PALETTE, PHANTOM_FONTS_HREF } from "./phantom-theme
 import { P_ID, P_PALETTE, P_FONTS_HREF, P_SWATCH } from "./p-theme";
 import { KNIGHT_ID, KNIGHT_PALETTE, KNIGHT_FONTS_HREF } from "./knight-theme";
 import { E33_ID, E33_PALETTE, E33_FONTS_HREF } from "./e33-theme";
+import { LEAGUE_ID, LEAGUE_PALETTE, LEAGUE_FONTS_HREF } from "./league-theme";
 
 // Site-only themes: palette + skin (structural CSS in src/sass/skin-<id>.sass,
 // scoped to html[data-skin='<id>']). All dark-only. The theme store appends
@@ -21,6 +22,7 @@ export const SITE_THEMES = [
   { id: P_ID, label: "P", palette: P_PALETTE, fontsHref: P_FONTS_HREF, swatch: P_SWATCH },
   { id: KNIGHT_ID, label: "Knight", palette: KNIGHT_PALETTE, fontsHref: KNIGHT_FONTS_HREF },
   { id: E33_ID, label: "33", palette: E33_PALETTE, fontsHref: E33_FONTS_HREF },
+  { id: LEAGUE_ID, label: "League", palette: LEAGUE_PALETTE, fontsHref: LEAGUE_FONTS_HREF },
 ] as const satisfies readonly SiteTheme[];
 
 export type SiteThemeName = (typeof SITE_THEMES)[number]["id"];
