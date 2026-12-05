@@ -1,10 +1,9 @@
 import { writable, derived } from "svelte/store";
 import { browser } from "$app/environment";
 import { PRESET_THEMES, type PresetName } from "dssoca";
-import { PHANTOM_ID, PHANTOM_PALETTE, PHANTOM_FONTS_HREF } from "$lib/phantom-theme";
+import { SITE_THEMES, type SiteThemeName } from "$lib/site-themes";
 
 export type ThemeMode = "dark" | "light";
-export type SiteThemeName = typeof PHANTOM_ID;
 export type ThemeId = ThemeMode | PresetName | SiteThemeName;
 
 export interface ThemeEntry {
@@ -46,18 +45,21 @@ export const THEMES: ThemeEntry[] = [
       favicon: favicon(p.name === "coffee" ? "coffee" : mode),
     };
   }),
-  // Keep this entry last: Header.svelte shimmers the last theme-menu row.
-  {
-    id: PHANTOM_ID,
-    label: "Persona",
-    mode: "dark",
-    palette: PHANTOM_ID,
-    skin: PHANTOM_ID,
-    fontsHref: PHANTOM_FONTS_HREF,
-    swatch: PHANTOM_PALETTE.accent,
-    themeColor: PHANTOM_PALETTE.bg,
-    favicon: favicon(PHANTOM_ID),
-  },
+  // Keep the site themes last: Header.svelte shimmers the trailing
+  // SITE_THEMES.length rows of the theme menu.
+  ...SITE_THEMES.map(
+    (t): ThemeEntry => ({
+      id: t.id,
+      label: t.label,
+      mode: "dark",
+      palette: t.id,
+      skin: t.id,
+      fontsHref: t.fontsHref,
+      swatch: t.palette.accent,
+      themeColor: t.palette.bg,
+      favicon: favicon(t.id),
+    })
+  ),
 ];
 
 const isThemeId = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v);
@@ -79,9 +81,9 @@ theme.subscribe((id) => {
   else delete el.dataset.palette;
   if (e.skin) el.dataset.skin = e.skin;
   else delete el.dataset.skin;
-  if (e.fontsHref && !document.getElementById("skin-fonts")) {
+  if (e.fontsHref && e.skin && !document.getElementById(`skin-fonts-${e.skin}`)) {
     const link = document.createElement("link");
-    link.id = "skin-fonts";
+    link.id = `skin-fonts-${e.skin}`;
     link.rel = "stylesheet";
     link.href = e.fontsHref;
     document.head.appendChild(link);

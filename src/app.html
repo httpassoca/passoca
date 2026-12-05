@@ -35,6 +35,14 @@
           nord: "dark",
           solarized: "dark",
           phantom: "dark",
+          p: "dark",
+        };
+        // Skinned themes: structural CSS layer + their display fonts
+        // (mirrors SITE_THEMES in src/lib/site-themes.ts).
+        var SKIN_FONTS = {
+          phantom:
+            "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..800;1,400..800&family=Archivo+Black&family=DM+Serif+Display:ital@0;1&display=swap",
+          p: "https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap",
         };
         var t = localStorage.getItem("theme");
         if (!MODES[t]) t = "dark";
@@ -43,18 +51,15 @@
         if (t === "dark" || t === "light") delete el.dataset.palette;
         else el.dataset.palette = t;
         localStorage.setItem("theme", t);
-        // Skinned themes: structural CSS layer + their display fonts
-        // (mirrors PHANTOM_FONTS_HREF in src/lib/phantom-theme.ts).
-        if (t === "phantom") {
+        if (SKIN_FONTS[t]) {
           el.dataset.skin = t;
           var f = document.createElement("link");
-          f.id = "skin-fonts";
+          f.id = "skin-fonts-" + t;
           f.rel = "stylesheet";
-          f.href =
-            "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..800;1,400..800&family=Archivo+Black&family=DM+Serif+Display:ital@0;1&display=swap";
+          f.href = SKIN_FONTS[t];
           document.head.appendChild(f);
         } else delete el.dataset.skin;
-        var logo = t === "coffee" || t === "phantom" ? t : MODES[t];
+        var logo = t === "coffee" || SKIN_FONTS[t] ? t : MODES[t];
         document.querySelector("link[rel=icon]").href = "/favicons/" + logo + "-logo.svg";
       })();
     </script>

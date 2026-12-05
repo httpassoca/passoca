@@ -1,6 +1,6 @@
 import { PRESET_THEMES, presetPalette, paletteSlotVar, PALETTE_SLOTS } from "dssoca";
 import type { ThemePalette } from "dssoca";
-import { PHANTOM_ID, PHANTOM_PALETTE } from "./phantom-theme";
+import { SITE_THEMES } from "./site-themes";
 
 // Per-preset --ss-* override blocks, keyed on html[data-palette] (set by the
 // app.html boot script / theme store). [data-palette][data-theme] (0,2,0)
@@ -19,7 +19,9 @@ const presetCss = PRESET_THEMES.map((p) => {
   );
 }).join("\n");
 
-// Site-only themes ride the same mechanism (dark-only, so one block).
-const siteCss = block(`[data-palette='${PHANTOM_ID}'][data-theme='dark']`, PHANTOM_PALETTE);
+// Site-only themes ride the same mechanism (dark-only, so one block each).
+const siteCss = SITE_THEMES.map((t) =>
+  block(`[data-palette='${t.id}'][data-theme='dark']`, t.palette)
+).join("\n");
 
 export const presetStyleTag = `<style>${presetCss}\n${siteCss}</style>`;

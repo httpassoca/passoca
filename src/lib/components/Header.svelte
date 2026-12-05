@@ -188,9 +188,13 @@
           fill='var(--app-color-text)'
         />
       </Menu>
-      <!-- The skinned theme is the last entry in THEMES; its row shimmers
-           in its own accent so people notice it is more than a palette. -->
-      <span class="theme-menu" style="--special-swatch:{THEMES[THEMES.length - 1].swatch}">
+      <!-- The two skinned themes are the last entries in THEMES; their rows
+           shimmer in their own accent so people notice they are more than a
+           palette. -->
+      <span
+        class="theme-menu"
+        style="--special-swatch-1:{THEMES[THEMES.length - 1].swatch};--special-swatch-2:{THEMES[THEMES.length - 2].swatch}"
+      >
         <Menu items={themeItems} align="end" label="Theme options">
           <SVG
             name="colorswatch"
@@ -229,7 +233,12 @@
 .theme-menu
   display: contents
 
-  :global(.ss-menu .panel .item:last-child .label)
+  :global(.ss-menu .panel .item:nth-last-child(1))
+    --special-swatch: var(--special-swatch-1)
+  :global(.ss-menu .panel .item:nth-last-child(2))
+    --special-swatch: var(--special-swatch-2)
+
+  :global(.ss-menu .panel .item:nth-last-child(-n + 2) .label)
     font-weight: 700
     color: transparent
     background-image: linear-gradient(105deg, var(--ss-fg) 0%, var(--ss-fg) 38%, var(--special-swatch) 46%, var(--ss-fg-shine) 50%, var(--special-swatch) 54%, var(--ss-fg) 62%, var(--ss-fg) 100%)
@@ -238,11 +247,11 @@
     -webkit-background-clip: text
     background-clip: text
 
-  :global(.ss-menu .panel .item:last-child .swatch)
+  :global(.ss-menu .panel .item:nth-last-child(-n + 2) .swatch)
     position: relative
     overflow: hidden
 
-  :global(.ss-menu .panel .item:last-child .swatch::after)
+  :global(.ss-menu .panel .item:nth-last-child(-n + 2) .swatch::after)
     content: ''
     position: absolute
     inset: 0
@@ -250,10 +259,14 @@
     translate: -110% 0
 
   @media (prefers-reduced-motion: no-preference)
-    :global(.ss-menu .panel .item:last-child .label)
+    :global(.ss-menu .panel .item:nth-last-child(-n + 2) .label)
       animation: theme-shimmer 2.8s linear infinite
-    :global(.ss-menu .panel .item:last-child .swatch::after)
+    :global(.ss-menu .panel .item:nth-last-child(-n + 2) .swatch::after)
       animation: theme-shimmer-chip 2.8s linear infinite
+    // Offset the second row so the two glints don't move in lockstep.
+    :global(.ss-menu .panel .item:nth-last-child(1) .label),
+    :global(.ss-menu .panel .item:nth-last-child(1) .swatch::after)
+      animation-delay: .9s
 
 @keyframes -global-theme-shimmer
   0%
