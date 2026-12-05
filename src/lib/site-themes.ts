@@ -9,6 +9,7 @@ import { LEAGUE_ID, LEAGUE_PALETTE, LEAGUE_FONTS_HREF } from "./league-theme";
 import { SNAKE_ID, SNAKE_PALETTE, SNAKE_FONTS_HREF } from "./snake-theme";
 import { JJBA_ID, JJBA_PALETTE, JJBA_FONTS_HREF } from "./jjba-theme";
 import { KILL_ID, KILL_PALETTE, KILL_FONTS_HREF } from "./kill-theme";
+import { RADIO_ID, RADIO_PALETTE, RADIO_FONTS_HREF } from "./radio-theme";
 
 // Site-only themes: palette + skin (structural CSS in src/sass/skin-<id>.sass,
 // scoped to html[data-skin='<id>']). All dark-only. The theme store appends
@@ -33,6 +34,7 @@ export const SITE_THEMES = [
   { id: SNAKE_ID, label: "Snake", palette: SNAKE_PALETTE, fontsHref: SNAKE_FONTS_HREF },
   { id: JJBA_ID, label: "JJBA", palette: JJBA_PALETTE, fontsHref: JJBA_FONTS_HREF },
   { id: KILL_ID, label: "Kill", palette: KILL_PALETTE, fontsHref: KILL_FONTS_HREF },
+  { id: RADIO_ID, label: "Radio", palette: RADIO_PALETTE, fontsHref: RADIO_FONTS_HREF },
 ] as const satisfies readonly SiteTheme[];
 
 export type SiteThemeName = (typeof SITE_THEMES)[number]["id"];
