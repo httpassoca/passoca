@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Container, Heading } from "dssoca";
+  import CutoutTitle from "$lib/components/CutoutTitle.svelte";
   import Skill from "$lib/components/Skill.svelte";
   import ProjectCard from "$lib/components/ProjectCard.svelte";
 
@@ -10,7 +11,7 @@
 
 <Container page>
   <section class="projects">
-    <Heading>Projects</Heading>
+    <Heading><CutoutTitle text="Projects" /></Heading>
     <div class="projects-grid">
       {#each projects as project (project.name)}
         <ProjectCard {...project} />

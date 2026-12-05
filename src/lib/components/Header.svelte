@@ -188,14 +188,18 @@
           fill='var(--app-color-text)'
         />
       </Menu>
-      <Menu items={themeItems} align="end" label="Theme options">
-        <SVG
-          name="colorswatch"
-          width="24"
-          height="24"
-          fill='var(--app-color-text)'
-        />
-      </Menu>
+      <!-- The skinned theme is the last entry in THEMES; its row shimmers
+           in its own accent so people notice it is more than a palette. -->
+      <span class="theme-menu" style="--special-swatch:{THEMES[THEMES.length - 1].swatch}">
+        <Menu items={themeItems} align="end" label="Theme options">
+          <SVG
+            name="colorswatch"
+            width="24"
+            height="24"
+            fill='var(--app-color-text)'
+          />
+        </Menu>
+      </span>
     </div>
   {/snippet}
 </Topbar>
@@ -221,6 +225,47 @@
   border: none
   color: var(--app-color-text)
   cursor: pointer
+
+.theme-menu
+  display: contents
+
+  :global(.ss-menu .panel .item:last-child .label)
+    font-weight: 700
+    color: transparent
+    background-image: linear-gradient(105deg, var(--ss-fg) 0%, var(--ss-fg) 38%, var(--special-swatch) 46%, var(--ss-fg-shine) 50%, var(--special-swatch) 54%, var(--ss-fg) 62%, var(--ss-fg) 100%)
+    background-size: 300% 100%
+    background-position: 100% 0
+    -webkit-background-clip: text
+    background-clip: text
+
+  :global(.ss-menu .panel .item:last-child .swatch)
+    position: relative
+    overflow: hidden
+
+  :global(.ss-menu .panel .item:last-child .swatch::after)
+    content: ''
+    position: absolute
+    inset: 0
+    background: linear-gradient(105deg, transparent 35%, var(--ss-bright-white) 50%, transparent 65%)
+    translate: -110% 0
+
+  @media (prefers-reduced-motion: no-preference)
+    :global(.ss-menu .panel .item:last-child .label)
+      animation: theme-shimmer 2.8s linear infinite
+    :global(.ss-menu .panel .item:last-child .swatch::after)
+      animation: theme-shimmer-chip 2.8s linear infinite
+
+@keyframes -global-theme-shimmer
+  0%
+    background-position: 100% 0
+  60%, 100%
+    background-position: 0 0
+
+@keyframes -global-theme-shimmer-chip
+  0%, 15%
+    translate: -110% 0
+  50%, 100%
+    translate: 110% 0
 
 .flag
   font-size: 14px

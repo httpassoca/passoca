@@ -1,9 +1,11 @@
 import { writable, derived } from "svelte/store";
 import { browser } from "$app/environment";
 import { PRESET_THEMES, type PresetName } from "dssoca";
+import { PHANTOM_ID, PHANTOM_PALETTE, PHANTOM_FONTS_HREF } from "$lib/phantom-theme";
 
 export type ThemeMode = "dark" | "light";
-export type ThemeId = ThemeMode | PresetName;
+export type SiteThemeName = typeof PHANTOM_ID;
+export type ThemeId = ThemeMode | PresetName | SiteThemeName;
 
 export interface ThemeEntry {
   id: ThemeId;
@@ -11,7 +13,11 @@ export interface ThemeEntry {
   /** -> html[data-theme] */
   mode: ThemeMode;
   /** -> html[data-palette]; null = dssoca default green */
-  palette: PresetName | null;
+  palette: PresetName | SiteThemeName | null;
+  /** -> html[data-skin]; structural CSS layer (src/sass/skin-*.sass) */
+  skin?: string;
+  /** Extra font stylesheet, injected only while the theme is active */
+  fontsHref?: string;
   /** Menu swatch (preset accent) */
   swatch: string;
   /** <meta name="theme-color"> (page background) */
@@ -40,6 +46,18 @@ export const THEMES: ThemeEntry[] = [
       favicon: favicon(p.name === "coffee" ? "coffee" : mode),
     };
   }),
+  // Keep this entry last: Header.svelte shimmers the last theme-menu row.
+  {
+    id: PHANTOM_ID,
+    label: "Persona",
+    mode: "dark",
+    palette: PHANTOM_ID,
+    skin: PHANTOM_ID,
+    fontsHref: PHANTOM_FONTS_HREF,
+    swatch: PHANTOM_PALETTE.accent,
+    themeColor: PHANTOM_PALETTE.bg,
+    favicon: favicon(PHANTOM_ID),
+  },
 ];
 
 const isThemeId = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v);
@@ -59,6 +77,15 @@ theme.subscribe((id) => {
   el.dataset.theme = e.mode;
   if (e.palette) el.dataset.palette = e.palette;
   else delete el.dataset.palette;
+  if (e.skin) el.dataset.skin = e.skin;
+  else delete el.dataset.skin;
+  if (e.fontsHref && !document.getElementById("skin-fonts")) {
+    const link = document.createElement("link");
+    link.id = "skin-fonts";
+    link.rel = "stylesheet";
+    link.href = e.fontsHref;
+    document.head.appendChild(link);
+  }
   localStorage.setItem("theme", e.id);
   // The favicon link lives in app.html — managed imperatively (svelte:head
   // attribute hydration is unreliable for it).

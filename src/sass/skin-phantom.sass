@@ -1,0 +1,271 @@
+// "Phantom" skin — the structural layer of the phantom theme (palette lives in
+// src/lib/phantom-theme.ts). Everything is scoped to html[data-skin='phantom'],
+// so no other theme is touched. Colors come from the --ss-* slots only.
+//
+// Two scopes:
+//   $skin — site chrome (wallpaper, topbar, bottom nav): applies everywhere.
+//   $page — page content. Routes that opt out (data-skin-plain on .skin-page,
+//           e.g. /roulette, whose layouts must not tilt) keep palette only.
+$skin: "html[data-skin='phantom']"
+$page: "html[data-skin='phantom'] .skin-page:not([data-skin-plain])"
+
+$display: "'Archivo Black', 'Archivo', Impact, system-ui, sans-serif"
+$sans: "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif"
+$snap: cubic-bezier(.2, .9, .3, 1.25)
+
+#{$skin}
+  // Deeper red for filled slabs, so white labels keep AA contrast.
+  --skin-slab: color-mix(in oklab, var(--ss-accent) 84%, black)
+
+  main
+    background-image: url('/skins/phantom-stars.svg')
+    background-size: 900px 900px
+    background-attachment: fixed
+
+  // ---- Topbar: black bar, red rule, slanted slab tabs ----------------------
+  .ss-topbar
+    background: var(--ss-black)
+    border-bottom: 4px solid var(--skin-slab)
+
+    .ws
+      gap: 6px
+      padding-left: 6px
+
+    .ws .tab
+      font-family: #{$display}
+      text-transform: uppercase
+      letter-spacing: .02em
+      color: var(--ss-bright-white)
+      border: 0
+      transform: skewX(-12deg)
+      transition: background-color .15s, color .15s, box-shadow .15s
+
+    .ws .tab .n
+      color: inherit
+      opacity: .6
+
+    .ws .tab:hover
+      background: var(--ss-bright-white)
+      color: var(--ss-black)
+
+    .ws .tab.active
+      background: var(--skin-slab)
+      color: var(--ss-bright-white)
+      box-shadow: 3px 3px 0 var(--ss-bright-white)
+
+    .ws .tab.active .n
+      color: inherit
+
+  .ss-bottom-nav
+    background: var(--ss-black)
+    border-top: 4px solid var(--skin-slab)
+
+    .tab .label
+      font-family: #{$display}
+      text-transform: uppercase
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$display}
+  --ss-font-subhead: #{$sans}
+  --ss-font-body: #{$sans}
+  --ss-font-alt: #{$sans}
+  --ss-fg-on-primary: var(--ss-bright-white)
+  --ss-shadow-1: 4px 4px 0 var(--ss-black)
+  --ss-shadow-2: 6px 6px 0 var(--ss-black)
+  --ss-shadow-glow: 6px 6px 0 var(--skin-slab)
+  --ss-ease: #{$snap}
+  font-family: var(--ss-font-body)
+
+  // Headings: red slab lettering, black outline, hard white drop — tilted.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    width: fit-content
+    max-width: 100%
+    font-family: var(--ss-font-display)
+    font-style: italic
+    text-transform: uppercase
+    letter-spacing: .01em
+    line-height: 1.1
+    color: var(--ss-accent)
+    -webkit-text-stroke: .17em var(--ss-black)
+    paint-order: stroke fill
+    text-shadow: .08em .08em 0 var(--ss-bright-white)
+    transform: rotate(-2.5deg)
+    transform-origin: left center
+    margin-top: .5em
+    margin-bottom: .6em
+
+    // A cut-out title brings its own tiles — drop the lettering treatment.
+    &:has(.cutout)
+      font-style: normal
+      color: var(--ss-fg)
+      -webkit-text-stroke: 0
+      text-shadow: none
+      transform: none
+
+  // Links: red marker underline that floods the word on hover.
+  .ss-link,
+  .info a,
+  .experience a
+    color: var(--ss-bright-white)
+    border: 0
+    text-decoration: none
+    font-weight: 700
+    box-shadow: inset 0 -.32em 0 var(--skin-slab)
+    transition: box-shadow .2s #{$snap}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-bright-white)
+      box-shadow: inset 0 -1.4em 0 var(--skin-slab)
+
+  // Panels: irregular quad, white keyline, black face with a halftone corner.
+  article.card,
+  .post,
+  .experience
+    position: relative
+    isolation: isolate
+    background: none
+    border: 0
+    filter: none
+    padding: 28px 34px 26px 32px
+    transition: transform .25s #{$snap}
+
+    &::before,
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      pointer-events: none
+
+    &::before
+      z-index: -2
+      background: var(--ss-bright-white)
+      clip-path: polygon(0 8px, 100% 0, calc(100% - 9px) 100%, 12px calc(100% - 5px))
+      transition: background-color .2s
+
+    &::after
+      z-index: -1
+      background: linear-gradient(100deg, transparent 0%, var(--ss-black) 58%), radial-gradient(circle, color-mix(in srgb, var(--ss-bright-white) 22%, transparent) 1.3px, transparent 1.7px) 0 0 / 8px 8px, var(--ss-black)
+      clip-path: polygon(6px 14px, calc(100% - 7px) 7px, calc(100% - 15px) calc(100% - 6px) , 17px calc(100% - 11px))
+
+    // Mirror the lean on every other panel so a list doesn't look stamped.
+    &:nth-child(even)
+      &::before
+        clip-path: polygon(0 0, 100% 9px, calc(100% - 12px) calc(100% - 4px), 8px 100%)
+      &::after
+        clip-path: polygon(7px 7px, calc(100% - 6px) 15px, calc(100% - 17px) calc(100% - 10px), 14px calc(100% - 7px))
+        background: linear-gradient(260deg, transparent 0%, var(--ss-black) 58%), radial-gradient(circle, color-mix(in srgb, var(--ss-bright-white) 22%, transparent) 1.3px, transparent 1.7px) 0 0 / 8px 8px, var(--ss-black)
+
+    &:hover
+      transform: translateY(-3px) rotate(-.5deg)
+      &::before
+        background: var(--skin-slab)
+
+  .experience
+    margin-top: 22px
+
+  .post h2,
+  article.card h3,
+  .experience h3
+    font-family: var(--ss-font-display)
+    text-transform: uppercase
+    letter-spacing: .01em
+
+  article.card h3
+    font-size: 20px
+    line-height: 1.15
+
+  .post:hover h2
+    color: var(--ss-accent)
+
+  article.card .thumb
+    border: 3px solid var(--ss-bright-white)
+    transform: rotate(-1.5deg)
+
+  // Buttons: slanted red slab, white label, hard white offset.
+  .ss-btn,
+  article.card a.btn
+    background: var(--skin-slab)
+    color: var(--ss-bright-white)
+    border: 0
+    opacity: 1
+    font-family: var(--ss-font-display)
+    text-transform: uppercase
+    transform: skewX(-10deg)
+    box-shadow: 3px 3px 0 var(--ss-bright-white)
+    transition: background-color .15s, color .15s, box-shadow .15s
+
+    &:hover,
+    &:focus-visible
+      background: var(--ss-bright-white)
+      color: var(--ss-black)
+      border: 0
+      box-shadow: 3px 3px 0 var(--skin-slab)
+      svg
+        filter: invert(1)
+
+  // Home: portrait as a tilted cut-out, media cards as pinned photos.
+  .image
+    transform: rotate(-3deg)
+    clip-path: polygon(0 4%, 97% 0, 100% 95%, 5% 100%)
+    img
+      filter: grayscale(1) contrast(1.2)
+    &:hover img
+      filter: none
+
+  .video-card
+    outline: 4px solid var(--ss-bright-white)
+    box-shadow: 8px 8px 0 var(--skin-slab)
+    rotate: -1.4deg
+    transition: transform .3s #{$snap}, rotate .3s #{$snap}
+    &:nth-child(even)
+      rotate: 1.2deg
+    &:hover
+      rotate: 0deg
+    a.video-content
+      color: var(--ss-bright-white)
+      font-family: var(--ss-font-display)
+      text-transform: uppercase
+
+// ---- Motion: panels slide in from alternating sides as they scroll into view.
+// Scroll-driven and CSS-only; browsers without view timelines just show them.
+@keyframes skin-phantom-in-l
+  from
+    opacity: 0
+    translate: -70px 0
+  to
+    opacity: 1
+    translate: 0 0
+
+@keyframes skin-phantom-in-r
+  from
+    opacity: 0
+    translate: 70px 0
+  to
+    opacity: 1
+    translate: 0 0
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-phantom-in-l linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 65%
+        &:nth-child(even)
+          animation-name: skin-phantom-in-r
+
+// Small fit-ups: the experience link is a flex row in its component (the
+// marker underline must hug the text), and post dates must not wrap.
+#{$page}
+  .experience a
+    width: fit-content
+  .post header span
+    white-space: nowrap
+    padding-left: 12px

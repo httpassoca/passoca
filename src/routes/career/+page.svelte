@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Container, Heading, Link } from "dssoca";
+  import CutoutTitle from "$lib/components/CutoutTitle.svelte";
   import Experience from "$lib/components/Experience.svelte";
 
   import { ctw, jmv, senai, spiry, uemg } from "$lib/data/experiences";
@@ -7,7 +8,7 @@
 </script>
 
 <Container page>
-  <Heading>{m.career_work_title()}</Heading>
+  <Heading><CutoutTitle text={m.career_work_title()} /></Heading>
   <div class="my-6">
     <Experience experience={ctw}>
       <li>{m.career_ctw_1()}</li>

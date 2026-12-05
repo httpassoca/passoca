@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Container, Link, Tooltip } from "dssoca";
+  import CutoutTitle from "$lib/components/CutoutTitle.svelte";
   import AppSvg from "$lib/components/Base/AppSVG.svelte";
   import SpotifyMusic from "$lib/components/SpotifyMusic.svelte";
   import { books, games, socials, trips } from "$lib/data/misc";
@@ -12,7 +13,7 @@
 
 <Container page>
   <div class="info">
-    <h1 class="font-boston mb-2">{m.home_title()}</h1>
+    <h1 class="font-boston mb-2"><CutoutTitle text={m.home_title()} /></h1>
     <p class="text-base">
       {m.home_intro()}
     </p>

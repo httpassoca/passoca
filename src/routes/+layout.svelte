@@ -13,6 +13,7 @@
   import "dssoca/tokens.css";
   import "../app.css";
   import "../sass/global.sass";
+  import "../sass/skin-phantom.sass";
 
   // dssoca has no search builtin (DS icon set); register the glyph once
   registerIcon("search", '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>');
@@ -31,6 +32,9 @@
     { id: "search", label: m.nav_search(), icon: "search" as IconName },
   ];
   $: pathname = $page.url.pathname;
+  // Skins (structural theme layers) restyle page content; routes whose
+  // layouts must stay untouched keep the palette only.
+  $: skinPlain = pathname.includes("/roulette");
   $: activeNav =
     pathname === "/" || pathname === "" ? "home"
     : pathname.startsWith("/career") ? "career"
@@ -64,7 +68,9 @@
   <main id="main" class="content pb-24 md:pb-0">
     <Header />
     <PageTransition key={$page.url.pathname}>
-      <slot />
+      <div class="skin-page" data-skin-plain={skinPlain ? "" : undefined}>
+        <slot />
+      </div>
     </PageTransition>
     {#if isMobile}
       <BottomNav
