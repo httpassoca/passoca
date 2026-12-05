@@ -17,6 +17,8 @@
   import "../sass/skin-p.sass";
   import "../sass/skin-knight.sass";
   import "../sass/skin-33.sass";
+  import "../sass/skin-snake.sass";
+  import SnakeHud from "$lib/components/SnakeHud.svelte";
 
   // dssoca has no search builtin (DS icon set); register the glyph once
   registerIcon("search", '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>');
@@ -86,6 +88,7 @@
         }}
       />
     {/if}
+    <SnakeHud />
     <SearchPalette />
     <ShortcutsHelp title={m.shortcuts_title()} />
   </main>

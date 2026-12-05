@@ -1,0 +1,755 @@
+// "Snake" skin — the structural layer of the Snake theme (palette lives in
+// src/lib/snake-theme.ts). A 1984 field-ops handheld: the page is a teal
+// hologram floating over black — dot-matrix screen, scanlines, grain, two
+// ghost tape reels — with thin pale tactical type, mono system labels, amber
+// highlights, chamfered tab strips over a compass ruler, list rows that light
+// up as a translucent bar, pale header plates, targeting brackets, and
+// action-prompt buttons. The fixed readouts (system line, breadcrumb, TIME /
+// ZONE / SCROLL, frame corners, scan sweep) live in SnakeHud.svelte.
+// Scoped to html[data-skin='snake']; colours come from the --ss-* slots only
+// (ornaments are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='snake']"
+$page: "html[data-skin='snake'] .skin-page:not([data-skin-plain])"
+
+$sans: "'Barlow', 'Helvetica Neue', Arial, sans-serif"
+$cond: "'Barlow Condensed', 'Barlow', 'Arial Narrow', sans-serif"
+$stencil: "'Saira Stencil One', 'Barlow Condensed', Impact, sans-serif"
+$mono: "'Share Tech Mono', ui-monospace, 'JetBrains Mono', monospace"
+$ease: cubic-bezier(.2, .8, .2, 1)
+
+// A shape with two opposite corners cut (top-right, bottom-left).
+@function chamfer($c: 16px)
+  @return polygon(0 0, calc(100% - #{$c}) 0, 100% #{$c}, 100% 100%, #{$c} 100%, 0 calc(100% - #{$c}))
+
+// A tab: a trapezoid whose sides lean in toward the top.
+@function trapezoid($s: 12px)
+  @return polygon(#{$s} 0, calc(100% - #{$s}) 0, 100% 100%, 0 100%)
+
+// Targeting brackets: four L corners as background layers.
+@function brackets($c, $len: 14px, $w: 2px)
+  $g: linear-gradient(#{$c}, #{$c})
+  @return #{$g} 0 0 / #{$len} #{$w} no-repeat, #{$g} 0 0 / #{$w} #{$len} no-repeat, #{$g} 100% 0 / #{$len} #{$w} no-repeat, #{$g} 100% 0 / #{$w} #{$len} no-repeat, #{$g} 0 100% / #{$len} #{$w} no-repeat, #{$g} 0 100% / #{$w} #{$len} no-repeat, #{$g} 100% 100% / #{$len} #{$w} no-repeat, #{$g} 100% 100% / #{$w} #{$len} no-repeat
+
+// Compass ruler: a baseline with minor and major ticks.
+@function ruler($c)
+  @return linear-gradient(#{$c}, #{$c}) 0 100% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #{$c} 0 1px, transparent 1px 8px) 0 100% / 100% 4px no-repeat, repeating-linear-gradient(90deg, #{$c} 0 1px, transparent 1px 48px) 0 100% / 100% 9px no-repeat
+
+// Dot-matrix screen.
+@function dots($c, $step: 6px)
+  @return radial-gradient(circle, #{$c} .7px, transparent 1.2px) 0 0 / #{$step} #{$step}
+
+// Ornaments, drawn for this theme and used as masks.
+// Tape reel: rim, three spoke windows and a toothed hub.
+$reel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='black'%3E%3Ccircle cx='100' cy='100' r='96' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='88' stroke-width='1'/%3E%3Ccircle cx='100' cy='100' r='30' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='16' stroke-width='2'/%3E%3C/g%3E%3Cg fill='black'%3E%3Cpath id='s' d='M100 40a60 60 0 0 1 48 24l-28 18a26 26 0 0 0-20-10z'/%3E%3Cuse href='%23s' transform='rotate(120 100 100)'/%3E%3Cuse href='%23s' transform='rotate(240 100 100)'/%3E%3Crect x='97' y='82' width='6' height='8'/%3E%3Crect x='97' y='82' width='6' height='8' transform='rotate(60 100 100)'/%3E%3Crect x='97' y='82' width='6' height='8' transform='rotate(120 100 100)'/%3E%3Crect x='97' y='82' width='6' height='8' transform='rotate(180 100 100)'/%3E%3Crect x='97' y='82' width='6' height='8' transform='rotate(240 100 100)'/%3E%3Crect x='97' y='82' width='6' height='8' transform='rotate(300 100 100)'/%3E%3C/g%3E%3C/svg%3E")
+// Action-prompt glyph: a ring with a cross, the "confirm" button.
+$prompt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='8.6' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+
+#{$skin}
+  --skin-holo: color-mix(in srgb, var(--ss-cyan) 9%, transparent)
+  --skin-holo-2: color-mix(in srgb, var(--ss-cyan) 16%, transparent)
+  --skin-hair: color-mix(in srgb, var(--ss-cyan) 32%, transparent)
+  --skin-hair-2: color-mix(in srgb, var(--ss-bright-cyan) 60%, transparent)
+  --skin-plate: color-mix(in srgb, var(--ss-bright-cyan) 82%, var(--ss-bright-white))
+  --skin-select: color-mix(in srgb, var(--ss-bright-white) 22%, transparent)
+  --skin-glow: 0 0 .5em color-mix(in srgb, var(--ss-cyan) 45%, transparent)
+
+  ::selection
+    background: var(--ss-accent)
+    color: var(--ss-black)
+
+  main
+    isolation: isolate
+    // Teal haze over black: the hologram is brightest behind the content.
+    background-color: var(--ss-black)
+    background-image: radial-gradient(ellipse 70% 60% at 50% 38%, color-mix(in srgb, var(--ss-cyan) 15%, var(--ss-bg)) 0%, var(--ss-bg) 55%, var(--ss-black) 100%)
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      inset: 0
+      z-index: -1
+      pointer-events: none
+
+    // Dot matrix + scanlines, fading toward the edges.
+    &::before
+      background: dots(color-mix(in srgb, var(--ss-bright-cyan) 22%, transparent)), repeating-linear-gradient(0deg, color-mix(in srgb, var(--ss-black) 38%, transparent) 0 1px, transparent 1px 3px)
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 40%, transparent 100%)
+      mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 40%, transparent 100%)
+
+    // Two ghost reels behind everything, like the tape deck screen.
+    &::after
+      background: color-mix(in srgb, var(--ss-cyan) 9%, transparent)
+      -webkit-mask: #{$reel} calc(50% - 330px) calc(100% + 140px) / 560px 560px no-repeat, #{$reel} calc(50% + 380px) -120px / 460px 460px no-repeat
+      mask: #{$reel} calc(50% - 330px) calc(100% + 140px) / 560px 560px no-repeat, #{$reel} calc(50% + 380px) -120px / 460px 460px no-repeat
+
+  // ---- Topbar: a strip of trapezoid tabs over a compass ruler --------------
+  .ss-topbar
+    background: linear-gradient(color-mix(in srgb, var(--ss-black) 92%, transparent), color-mix(in srgb, var(--ss-black) 45%, transparent))
+    border-bottom: 0
+    font-family: #{$mono}
+
+    &::after
+      content: ''
+      position: absolute
+      left: 0
+      right: 0
+      bottom: 0
+      height: 9px
+      pointer-events: none
+      background: ruler(var(--skin-hair))
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent)
+      mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      align-items: flex-end
+      gap: 2px
+      padding: 10px 14px 0
+
+    .ws .tab
+      position: relative
+      isolation: isolate
+      min-height: 30px
+      padding: 0 26px 2px
+      font-family: #{$mono}
+      font-size: 13px
+      font-weight: 400
+      letter-spacing: .16em
+      text-transform: uppercase
+      color: color-mix(in srgb, var(--ss-fg) 72%, transparent)
+      background: var(--skin-hair)
+      border: 0
+      clip-path: trapezoid(12px)
+      transition: color .2s #{$ease}, background-color .2s #{$ease}, min-height .25s #{$ease}
+
+      // The glass face, inset so the tab's own fill reads as its outline
+      // (open at the bottom, where it meets the ruler).
+      &::before
+        content: ''
+        position: absolute
+        inset: 1px 1px 0
+        z-index: -1
+        background: color-mix(in srgb, var(--ss-black) 82%, var(--ss-cyan))
+        clip-path: trapezoid(11.5px)
+        transition: background-color .2s #{$ease}
+
+    // The tab digit is a real shortcut (1–4): a shoulder-button key cap.
+    .ws .tab .n
+      display: inline-grid
+      place-items: center
+      min-width: 20px
+      height: 15px
+      margin-right: 10px
+      padding: 0 3px
+      font-size: 10px
+      letter-spacing: 0
+      line-height: 1
+      color: var(--ss-black)
+      background: color-mix(in srgb, var(--ss-fg) 62%, transparent)
+      border: 0
+      border-radius: 4px 4px 2px 2px
+      opacity: 1
+
+    .ws .tab:hover
+      color: var(--ss-fg-shine)
+      &::before
+        background: color-mix(in srgb, var(--ss-black) 65%, var(--ss-cyan))
+
+    .ws .tab.active
+      min-height: 38px
+      color: var(--ss-fg-shine)
+      background: var(--skin-hair-2)
+      box-shadow: none
+      text-shadow: var(--skin-glow)
+
+      &::before
+        background: linear-gradient(color-mix(in srgb, var(--ss-black) 58%, var(--ss-cyan)), color-mix(in srgb, var(--ss-black) 78%, var(--ss-cyan)))
+
+      // Amber marker dot above the chosen tab.
+      &::after
+        content: ''
+        position: absolute
+        top: 5px
+        left: 50%
+        width: 4px
+        height: 4px
+        margin-left: -2px
+        border-radius: 50%
+        background: var(--ss-accent)
+        box-shadow: 0 0 6px var(--ss-accent)
+
+    .ws .tab.active .n
+      color: var(--ss-black)
+      border-color: transparent
+      background: var(--ss-accent)
+
+    .ws .tab:focus-visible
+      outline: 2px solid var(--ss-accent)
+      outline-offset: -3px
+
+  .ss-bottom-nav
+    background: color-mix(in srgb, var(--ss-black) 90%, transparent)
+    border-top: 1px solid var(--skin-hair)
+
+    .tab
+      color: color-mix(in srgb, var(--ss-fg) 75%, transparent)
+
+    .tab .label
+      font-family: #{$mono}
+      text-transform: uppercase
+      letter-spacing: .1em
+
+    .tab.active
+      color: var(--ss-fg-shine)
+      background: var(--skin-select)
+      box-shadow: inset 0 2px 0 var(--ss-accent)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$cond}
+  --ss-font-subhead: #{$mono}
+  --ss-font-body: #{$sans}
+  --ss-font-alt: #{$sans}
+  --ss-radius-1: 0
+  --ss-radius-2: 0
+  --ss-fg-on-primary: var(--ss-black)
+  --ss-shadow-1: 0 0 0 1px var(--skin-hair)
+  --ss-shadow-2: 0 0 0 1px var(--skin-hair), 0 18px 40px color-mix(in srgb, var(--ss-black) 70%, transparent)
+  --ss-ease: #{$ease}
+  font-family: var(--ss-font-body)
+  font-weight: 400
+  counter-reset: snake-file snake-tape
+
+  :focus-visible
+    outline: 2px solid var(--ss-accent)
+    outline-offset: 2px
+
+  // Headings: thin uppercase condensed capitals under a mono amber file tag,
+  // closed by a compass ruler.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    position: relative
+    width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 500
+    text-transform: uppercase
+    letter-spacing: .05em
+    line-height: 1.05
+    color: var(--ss-fg-shine)
+    text-shadow: var(--skin-glow)
+    padding-bottom: 18px
+    margin-top: .7em
+    margin-bottom: .75em
+    counter-increment: snake-file
+
+    &::before
+      content: 'FILE ' counter(snake-file, decimal-leading-zero) '  //  DATABASE'
+      display: block
+      margin-bottom: 10px
+      font-family: #{$mono}
+      font-size: 13px
+      font-weight: 400
+      letter-spacing: .14em
+      line-height: 1
+      white-space: pre
+      color: var(--ss-accent)
+      text-shadow: none
+
+    &::after
+      content: ''
+      position: absolute
+      left: 0
+      right: 0
+      bottom: 0
+      height: 9px
+      pointer-events: none
+      background: ruler(var(--skin-hair-2))
+      -webkit-mask-image: linear-gradient(90deg, black 55%, transparent)
+      mask-image: linear-gradient(90deg, black 55%, transparent)
+
+  // The page title is the briefing card: a stencilled title.
+  .ss-heading:has(.cutout),
+  h1.font-boston
+    font-family: #{$stencil}
+    font-weight: 400
+    letter-spacing: .02em
+    text-transform: uppercase
+    color: var(--ss-bright-white)
+
+    &::before
+      content: 'MISSION BRIEFING  //  FILE ' counter(snake-file, decimal-leading-zero)
+
+  // dssoca's accent bar behind the heading text would fight the ruler.
+  .ss-heading .txt::before
+    display: none
+
+  // Links: lit cyan on a dotted rule; amber when chosen.
+  .ss-link
+    color: var(--ss-bright-cyan)
+    &:hover,
+    &:focus-visible
+      color: var(--ss-accent)
+
+  .info a,
+  .experience a
+    color: var(--ss-bright-cyan)
+    text-decoration: none
+    border: 0
+    border-bottom: 1px dotted color-mix(in srgb, var(--ss-bright-cyan) 70%, transparent)
+    transition: color .2s #{$ease}, border-color .2s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-accent)
+      border-bottom-color: var(--ss-accent)
+
+  // Panels: holographic glass with a dot screen, two corners cut. The face
+  // is inset 1px so the panel's own fill reads as its outline. Targeting
+  // brackets close in when it is chosen.
+  article.card,
+  .experience
+    position: relative
+    isolation: isolate
+    background: var(--skin-hair)
+    border: 0
+    filter: none
+    padding: 24px 28px 24px 28px
+    clip-path: chamfer(18px)
+    transition: background-color .25s #{$ease}
+
+    &::before
+      content: ''
+      position: absolute
+      inset: 1px
+      z-index: -2
+      background: dots(color-mix(in srgb, var(--ss-bright-cyan) 12%, transparent), 5px), linear-gradient(160deg, color-mix(in srgb, var(--ss-black) 55%, var(--ss-cyan)), color-mix(in srgb, var(--ss-black) 80%, var(--ss-cyan)) 70%)
+      clip-path: chamfer(17.5px)
+
+    &::after
+      content: ''
+      position: absolute
+      inset: 14px
+      z-index: -1
+      pointer-events: none
+      background: brackets(var(--ss-accent), 16px, 2px)
+      opacity: 0
+      scale: 1.04
+      transition: opacity .2s #{$ease}, scale .25s #{$ease}
+
+    &:hover,
+    &:focus-within
+      background: var(--skin-hair-2)
+
+      &::after
+        opacity: 1
+        scale: 1
+
+  .experience
+    margin-top: 22px
+    gap: 22px
+
+    @media (max-width: 600px)
+      gap: 14px
+      padding: 20px 18px
+
+  .experience a
+    width: fit-content
+    font-family: #{$mono}
+    font-size: 13px
+    letter-spacing: .06em
+
+  .experience h3
+    font-family: #{$cond}
+    font-weight: 500
+    font-size: 1.45rem
+    text-transform: uppercase
+    letter-spacing: .05em
+    line-height: 1.1
+    color: var(--ss-fg-shine)
+
+  // Period: a mono readout, right-aligned like the stat block.
+  .experience .justify-between
+    flex-wrap: wrap
+    gap: 0 14px
+
+  .experience .justify-between > span
+    font-family: #{$mono}
+    font-size: 13px
+    letter-spacing: .06em
+    white-space: nowrap
+    color: var(--ss-accent)
+
+  // Bullets: the list-row dot.
+  .experience li
+    line-height: 1.5
+    margin-bottom: 4px
+    &::before
+      width: 5px
+      height: 5px
+      border: 0
+      border-radius: 50%
+      background: var(--ss-cyan)
+      transform: none
+      top: .62em
+      left: -15px
+      box-shadow: 0 0 4px var(--ss-cyan)
+
+  .experience b
+    font-weight: 600
+    color: var(--ss-fg-shine)
+
+  // Project cards: the name sits on a pale header plate, like an item slot.
+  article.card h3
+    display: block
+    width: fit-content
+    min-width: 60%
+    margin: 0 0 4px
+    padding: 3px 12px 2px
+    font-family: #{$mono}
+    font-size: 15px
+    font-weight: 400
+    line-height: 1.3
+    letter-spacing: .1em
+    text-transform: uppercase
+    color: var(--ss-black)
+    background: var(--skin-plate)
+
+  article.card p
+    font-size: 16px
+    line-height: 1.45
+    opacity: 1
+    color: var(--ss-fg)
+
+  article.card ul.features li
+    font-size: 15px
+    line-height: 1.4
+
+  article.card .thumb
+    position: relative
+    border: 1px solid var(--skin-hair-2)
+
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      pointer-events: none
+      background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ss-black) 30%, transparent) 0 1px, transparent 1px 3px)
+
+  // The larger copy would otherwise push the card past its column
+  // (a bare 1fr track grows to its content's min-content width).
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+
+  article.card > section
+    min-width: 0
+
+  article.card footer.links
+    gap: 8px
+    margin-top: 14px
+    flex-wrap: wrap
+
+  // Buttons: action prompts — a translucent bar led by the confirm glyph.
+  .ss-btn,
+  article.card a.btn
+    position: relative
+    display: inline-flex
+    align-items: center
+    gap: 10px
+    min-width: 150px
+    justify-content: flex-start
+    padding: 6px 16px 6px 10px
+    background: var(--skin-holo-2)
+    border: 0
+    border-radius: 0
+    opacity: 1
+    font-family: #{$sans}
+    font-weight: 500
+    font-size: 15px
+    letter-spacing: .02em
+    color: var(--ss-fg-shine)
+    transition: background-color .15s #{$ease}, color .15s #{$ease}
+
+    &::before
+      content: ''
+      flex: none
+      width: 18px
+      height: 18px
+      background: currentColor
+      -webkit-mask: #{$prompt} center / contain no-repeat
+      mask: #{$prompt} center / contain no-repeat
+
+    span
+      font-size: 15px
+
+    &:hover,
+    &:focus-visible
+      background: var(--skin-plate)
+      color: var(--ss-black)
+      border: 0
+
+      svg
+        filter: brightness(0)
+
+  // Blog list: rows on hairlines; the chosen one lights up as a translucent
+  // bar with an amber bullet. The year markers between them are mono tags.
+  div:has(> .post)
+    gap: 0
+    font-family: #{$mono}
+    font-size: 13px
+    letter-spacing: .16em
+    color: var(--ss-accent)
+
+  div:has(> .post) > .post + .post
+    margin-top: 0
+
+  .post
+    position: relative
+    background: transparent
+    border: 0
+    border-bottom: 1px solid var(--skin-hair)
+    filter: none
+    padding: 4px 14px 4px 30px
+    margin: 2px 0 8px
+    font-family: #{$sans}
+    letter-spacing: normal
+    color: var(--ss-fg)
+    transition: background-color .15s #{$ease}
+
+    &::before
+      content: ''
+      position: absolute
+      left: 10px
+      top: 50%
+      width: 6px
+      height: 6px
+      margin-top: -3px
+      border-radius: 50%
+      background: color-mix(in srgb, var(--ss-fg) 45%, transparent)
+      transition: background-color .15s #{$ease}, box-shadow .15s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      background: var(--skin-select)
+
+      &::before
+        background: var(--ss-accent)
+        box-shadow: 0 0 6px var(--ss-accent)
+
+      h2
+        color: var(--ss-bright-white)
+
+  .post h2
+    font-family: #{$sans}
+    font-weight: 500
+    font-size: 1.12rem
+    letter-spacing: .01em
+    color: var(--ss-fg-shine)
+
+  .post header span
+    font-family: #{$mono}
+    font-size: 13px
+    letter-spacing: .06em
+    white-space: nowrap
+    padding-left: 14px
+    color: color-mix(in srgb, var(--ss-fg) 80%, transparent)
+
+  .post .tags li
+    font-family: #{$mono}
+    font-size: 11px
+    letter-spacing: .1em
+    text-transform: uppercase
+    color: var(--ss-cyan)
+
+  // Skills: an inventory of hairline rows.
+  .grid-icons
+    gap: 0 28px
+
+  .grid-icons > div
+    border-bottom: 1px solid var(--skin-hair)
+    padding: 8px 2px
+
+  .grid-icons a
+    font-family: #{$sans}
+
+  // Home: the portrait is an ID photo — tinted, scanned, bracketed.
+  .image
+    overflow: visible
+    outline: 1px solid var(--skin-hair-2)
+    outline-offset: 5px
+
+    img
+      width: 100%
+      height: 100%
+      object-fit: cover
+      filter: grayscale(1) contrast(1.08)
+
+    &::before,
+    &::after
+      content: ''
+      position: absolute
+      pointer-events: none
+
+    &::after
+      inset: 0
+      background: linear-gradient(color-mix(in srgb, var(--ss-cyan) 55%, transparent), color-mix(in srgb, var(--ss-cyan) 55%, transparent)), repeating-linear-gradient(0deg, color-mix(in srgb, var(--ss-black) 40%, transparent) 0 1px, transparent 1px 3px)
+      mix-blend-mode: color
+
+    &::before
+      inset: -14px
+      z-index: 1
+      background: brackets(var(--ss-accent), 18px, 2px)
+
+  // Trips and games: cassette tapes — a dark shell around the picture and a
+  // label strip with the tape number and the two screw heads.
+  .video-card
+    position: relative
+    isolation: isolate
+    border-radius: 6px
+    filter: saturate(.7)
+    box-shadow: inset 0 0 0 9px var(--ss-black), inset 0 0 0 10px var(--skin-hair-2), 0 0 0 1px var(--skin-hair)
+    counter-increment: snake-tape
+    transition: transform .35s #{$ease}, box-shadow .35s #{$ease}, filter .35s #{$ease}
+
+    &::after
+      content: 'TAPE ' counter(snake-tape, decimal-leading-zero) '  ·  SIDE A'
+      position: absolute
+      left: 9px
+      right: 9px
+      bottom: 9px
+      height: 28px
+      z-index: -1
+      display: flex
+      align-items: center
+      padding: 0 30px
+      white-space: pre
+      font-family: #{$mono}
+      font-size: 12px
+      letter-spacing: .16em
+      color: var(--ss-black)
+      background: radial-gradient(circle at 14px 50%, var(--ss-black) 0 3px, transparent 3.5px), radial-gradient(circle at calc(100% - 14px) 50%, var(--ss-black) 0 3px, transparent 3.5px), var(--skin-plate)
+
+    &:hover,
+    &:focus-within
+      filter: none
+      box-shadow: inset 0 0 0 9px var(--ss-black), inset 0 0 0 10px var(--ss-accent), 0 0 0 1px var(--ss-accent)
+
+    a.video-content
+      color: var(--ss-fg-shine)
+      font-family: #{$cond}
+      font-weight: 500
+      font-size: 1.5rem
+      text-transform: uppercase
+      letter-spacing: .06em
+      padding-bottom: 28px
+
+  // ---- Blog post ----------------------------------------------------------
+  .blog
+    font-family: #{$sans}
+
+    h1
+      font-family: #{$stencil}
+      font-weight: 400
+      letter-spacing: .02em
+      line-height: 1.1
+      text-transform: uppercase
+      color: var(--ss-bright-white)
+      text-shadow: var(--skin-glow)
+
+    h2,
+    h3
+      font-family: #{$cond}
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: .05em
+      color: var(--ss-fg-shine)
+
+    h2
+      padding-bottom: 10px
+      background: ruler(var(--skin-hair))
+      background-size: 100% 1px, 100% 4px, 100% 9px
+
+    > .info
+      margin-top: 6px
+      text-align: center
+      font-family: #{$mono}
+      font-size: 13px
+      letter-spacing: .16em
+      text-transform: uppercase
+      color: var(--ss-accent)
+
+    a:not(.btn)
+      color: var(--ss-bright-cyan)
+
+    blockquote
+      border-left: 3px solid var(--skin-hair-2)
+      background: var(--skin-holo)
+      padding: 8px 16px
+
+    pre
+      background: dots(color-mix(in srgb, var(--ss-bright-cyan) 8%, transparent), 5px), color-mix(in srgb, var(--ss-black) 80%, var(--ss-cyan))
+      border: 1px solid var(--skin-hair)
+      clip-path: chamfer(12px)
+
+    hr
+      height: 9px
+      background: ruler(var(--skin-hair-2))
+
+    .thanks
+      font-family: #{$mono}
+      letter-spacing: .06em
+
+// ---- Motion ---------------------------------------------------------------
+// The title flickers on like a projected image; panels unfold from a line as
+// they scroll into view. CSS-only; browsers without view timelines just
+// show the panels.
+@keyframes skin-snake-flicker
+  0%
+    opacity: 0
+  12%
+    opacity: .8
+  18%
+    opacity: .1
+  30%
+    opacity: 1
+  38%
+    opacity: .4
+  50%, 100%
+    opacity: 1
+
+@keyframes skin-snake-unfold
+  from
+    opacity: 0
+    scale: 1 .04
+  60%
+    opacity: 1
+  to
+    opacity: 1
+    scale: 1 1
+
+@media (prefers-reduced-motion: no-preference)
+  #{$page}
+    .ss-heading:has(.cutout) .txt,
+    h1.font-boston .cutout,
+    .blog h1
+      display: inline-block
+      animation: skin-snake-flicker .7s steps(1, end) both
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .experience,
+      .video-card
+        transform-origin: 50% 0
+        animation: skin-snake-unfold linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 55%
