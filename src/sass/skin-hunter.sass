@@ -1,0 +1,568 @@
+// "Hunter" skin — the structural layer of the Hunter theme (palette lives in
+// src/lib/hunter-theme.ts). A gothic city of spires stands along the bottom
+// of a slate fog; a moon hangs over it and turns to blood as you scroll down
+// the page. Pages sit inside an engraved ledger: a heavy dark book edge, a
+// solid keyline, a dotted inner rule and curled corner brackets. Page titles
+// rise out of the fog as glowing spectral capitals over a splash of blood;
+// section headings are amber and ride a hairline that curls at both ends; the
+// chosen row is a steel-blue band and the chosen button gets an amber streak.
+// Scoped to html[data-skin='hunter']; colors come from the --ss-* slots only
+// (ornaments are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='hunter']"
+$page: "html[data-skin='hunter'] .skin-page:not([data-skin-plain])"
+
+$engraved: "'IM Fell English', 'Crimson Pro', Georgia, serif"
+$engraved-sc: "'IM Fell English SC', 'IM Fell English', Georgia, serif"
+$serif: "'Crimson Pro', 'Iowan Old Style', Georgia, serif"
+$ease: cubic-bezier(.3, .55, .25, 1)
+
+// ---- Ornaments, drawn for this theme and used as masks ---------------------
+// Rule ends: a hairline that breaks into a dot and a curl (left / right).
+$curl-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M60 8H35'/%3E%3Cpath d='M27 8c-5 0-8-4-13-4S4 7 5.5 10.5 12 13 12 10s-4-3-4.5-1'/%3E%3Cpath d='M27 8c-4 0-7 3-12 3.5'/%3E%3C/g%3E%3Ccircle cx='31' cy='8' r='1.6' fill='black'/%3E%3C/svg%3E")
+$curl-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 16'%3E%3Cg transform='matrix(-1 0 0 1 60 0)'%3E%3Cg fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M60 8H35'/%3E%3Cpath d='M27 8c-5 0-8-4-13-4S4 7 5.5 10.5 12 13 12 10s-4-3-4.5-1'/%3E%3Cpath d='M27 8c-4 0-7 3-12 3.5'/%3E%3C/g%3E%3Ccircle cx='31' cy='8' r='1.6' fill='black'/%3E%3C/g%3E%3C/svg%3E")
+// Corner bracket: a double keyline turning a corner, with a hook.
+$corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 38V12C2 6 6 2 12 2h26'/%3E%3Cpath d='M7 30V14c0-4 3-7 7-7h14'/%3E%3Cpath d='M12 2c0 6-3 9-9 9'/%3E%3C/g%3E%3Ccircle cx='14' cy='14' r='1.6' fill='black'/%3E%3C/svg%3E")
+$corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='rotate(180 20 20)'%3E%3Cg fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 38V12C2 6 6 2 12 2h26'/%3E%3Cpath d='M7 30V14c0-4 3-7 7-7h14'/%3E%3Cpath d='M12 2c0 6-3 9-9 9'/%3E%3C/g%3E%3Ccircle cx='14' cy='14' r='1.6' fill='black'/%3E%3C/g%3E%3C/svg%3E")
+// Skyline: spires, gables, a dome and a bridge arch, with a few windows.
+$skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='240' viewBox='0 0 1200 240'%3E%3Cpath fill-rule='evenodd' fill='black' d='M0 240V170h30v-30l12-12 12 12v30h16v-50l8-60 8 60v30h24v-20h40v-30l15-80 15 80v30h20v30h30v-50q20-20 40 0v50h30v-25l10-17 10 17v15h30V90l8-20 8 20V80l8-50 8 50v10l8-20 8 20v60h32v25h40v-30h50v-25l20-16 20 16v25h40v-45l12-14V60l8-52 8 52v26l12 14v40h40v25h40v-40l15-13 15 13v35h40v-55l10-55 10 55v25h30V95l20-20 20 20v55h40v20h30v-52l12-22 12 22v22h36V88l12-60 12 60v32h36v40h30v-28l15-16 15 16v33h30v-17l10-12 10 12v22h20v70zM372 100h5v14h-5zM614 122v-8a6 6 0 0 1 12 0v8zM176 112h5v12h-5zM856 112a4 4 0 0 1 8 0v10h-8zM1018 104h5v12h-5zM250 130a10 10 0 0 1 20 0v30h-20z'/%3E%3C/svg%3E")
+// Blood: a smear and its spatter.
+$splatter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 90'%3E%3Cg fill='black'%3E%3Cpath d='M38 52c10-15 34-19 52-11s30 2 45-4 36-5 41 8-14 19-33 17-30 5-48 8-48 2-57-18z'/%3E%3Cpath d='M150 66c30-6 70-8 96-3-26 3-62 6-96 3z'/%3E%3Ccircle cx='192' cy='30' r='5'/%3E%3Ccircle cx='214' cy='45' r='3'/%3E%3Ccircle cx='233' cy='22' r='2'/%3E%3Ccircle cx='252' cy='50' r='4'/%3E%3Ccircle cx='277' cy='37' r='2.5'/%3E%3Ccircle cx='300' cy='58' r='1.6'/%3E%3Ccircle cx='22' cy='38' r='3'/%3E%3Ccircle cx='12' cy='62' r='2'/%3E%3Ccircle cx='170' cy='18' r='1.8'/%3E%3C/g%3E%3C/svg%3E")
+
+// Rule with curled ends, as a 3-layer mask on a box $h tall.
+@mixin curled-rule($h: 16px, $end: 60px)
+  -webkit-mask: #{$curl-l} left center / #{$end} #{$h} no-repeat, #{$curl-r} right center / #{$end} #{$h} no-repeat, linear-gradient(black, black) center / calc(100% - #{2 * $end} + 2px) 1.2px no-repeat
+  mask: #{$curl-l} left center / #{$end} #{$h} no-repeat, #{$curl-r} right center / #{$end} #{$h} no-repeat, linear-gradient(black, black) center / calc(100% - #{2 * $end} + 2px) 1.2px no-repeat
+
+// How red the moon is (0% pale, 100% blood) — driven by the page scroll.
+@property --skin-hunter-blood
+  syntax: '<percentage>'
+  inherits: true
+  initial-value: 0%
+
+#{$skin}
+  --skin-serif: #{$serif}
+  --skin-engraved: #{$engraved}
+  --skin-ink: color-mix(in oklab, var(--ss-black) 70%, var(--ss-bg))
+  --skin-slate: color-mix(in oklab, var(--ss-bg) 82%, var(--ss-blue))
+  --skin-keyline: color-mix(in srgb, var(--ss-fg) 34%, transparent)
+  --skin-dots: color-mix(in srgb, var(--ss-fg) 26%, transparent)
+  --skin-steel: color-mix(in oklab, var(--ss-blue) 30%, var(--ss-bg))
+  --skin-blood: color-mix(in oklab, var(--ss-red) 72%, var(--ss-black))
+  --skin-spectral: 0 0 .25em color-mix(in srgb, var(--ss-cyan) 70%, transparent), 0 0 1.1em color-mix(in srgb, var(--ss-cyan) 38%, transparent)
+
+  main
+    isolation: isolate
+    // How red the moon is; inherited by the moon and the horizon glow.
+    --skin-moon: color-mix(in oklab, var(--ss-red) var(--skin-hunter-blood), var(--ss-bright-white))
+    // Slate fog, darker toward every edge, with a glow on the horizon behind
+    // the city that warms as the moon reddens.
+    background-color: var(--ss-bg)
+    background-image: radial-gradient(ellipse 120% 80% at 50% 38%, transparent 35%, color-mix(in srgb, var(--ss-black) 85%, transparent) 100%), radial-gradient(ellipse 90% 30% at 50% 100%, color-mix(in oklab, var(--skin-moon) 18%, color-mix(in oklab, var(--ss-blue) 22%, var(--ss-bg))), transparent 80%), radial-gradient(ellipse 70% 45% at 22% 70%, color-mix(in srgb, var(--skin-slate) 70%, transparent), transparent 70%), radial-gradient(ellipse 60% 50% at 80% 20%, color-mix(in srgb, var(--skin-slate) 80%, transparent), transparent 70%)
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      z-index: -1
+      pointer-events: none
+
+    // The moon, low in the left sky, half behind the page.
+    &::before
+      top: 92px
+      left: max(8px, calc(50vw - 600px))
+      width: min(260px, 40vw)
+      aspect-ratio: 1
+      border-radius: 50%
+      // Seas and craters over a face that darkens toward its rim.
+      background: radial-gradient(circle at 34% 36%, color-mix(in oklab, var(--skin-moon) 74%, var(--ss-bg)) 0, transparent 15%), radial-gradient(ellipse 24% 18% at 60% 60%, color-mix(in oklab, var(--skin-moon) 80%, var(--ss-bg)) 0, transparent 100%), radial-gradient(circle at 70% 30%, color-mix(in oklab, var(--skin-moon) 84%, var(--ss-bg)) 0, transparent 9%), radial-gradient(circle at 28% 70%, color-mix(in oklab, var(--skin-moon) 86%, var(--ss-bg)) 0, transparent 8%), radial-gradient(circle at 46% 44%, var(--skin-moon) 30%, color-mix(in oklab, var(--skin-moon) 72%, var(--ss-bg)) 71%)
+      box-shadow: 0 0 50px 6px color-mix(in srgb, var(--skin-moon) 26%, transparent), 0 0 180px 50px color-mix(in srgb, var(--skin-moon) 9%, transparent)
+      opacity: .78
+
+      // Phones: it peeks over the top-right corner of the page instead.
+      @media (max-width: 767px)
+        top: 50px
+        left: auto
+        right: -26px
+        width: 120px
+
+    // The city, standing in fog along the bottom.
+    &::after
+      left: 0
+      right: 0
+      bottom: 0
+      height: 240px
+      background: linear-gradient(to top, var(--ss-black) 30%, color-mix(in oklab, var(--ss-black) 75%, var(--skin-slate)) 90%)
+      -webkit-mask: #{$skyline} 0 100% / 1200px 240px repeat-x, linear-gradient(to top, black 70%, transparent)
+      -webkit-mask-composite: source-in
+      mask: #{$skyline} 0 100% / 1200px 240px repeat-x, linear-gradient(to top, black 70%, transparent)
+      mask-composite: intersect
+
+  // ---- Topbar: a dark ledger edge; the chosen entry gets an amber streak --
+  .ss-topbar
+    background: linear-gradient(var(--ss-black), color-mix(in srgb, var(--ss-black) 82%, transparent))
+    border-bottom: 1px solid var(--skin-keyline)
+    box-shadow: 0 3px 0 -2px var(--skin-dots), 0 10px 30px color-mix(in srgb, var(--ss-black) 70%, transparent)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      gap: 6px
+
+    .ws .tab
+      position: relative
+      font-family: #{$engraved}
+      font-size: 17px
+      letter-spacing: .02em
+      text-transform: capitalize
+      color: var(--ss-fg)
+      background: none
+      border: 0
+      padding-inline: 16px
+      transition: color .3s #{$ease}, background-color .3s #{$ease}
+
+    .ws .tab .n
+      display: none
+
+    .ws .tab:hover
+      color: var(--ss-fg-shine)
+      background: radial-gradient(ellipse 50% 40% at 50% 55%, color-mix(in srgb, var(--ss-accent) 18%, transparent), transparent)
+
+    .ws .tab.active
+      color: var(--ss-bright-yellow)
+      box-shadow: none
+      background: radial-gradient(ellipse 52% 30% at 50% 56%, color-mix(in srgb, var(--ss-accent) 55%, transparent), color-mix(in srgb, var(--ss-accent) 12%, transparent) 60%, transparent 75%), linear-gradient(90deg, transparent, color-mix(in srgb, var(--ss-accent) 70%, transparent) 50%, transparent) center 70% / 100% 1px no-repeat
+      text-shadow: 0 0 .5em color-mix(in srgb, var(--ss-accent) 60%, transparent)
+
+  .ss-bottom-nav
+    background: color-mix(in srgb, var(--ss-black) 92%, transparent)
+    border-top: 1px solid var(--skin-keyline)
+    box-shadow: 0 -3px 0 -2px var(--skin-dots)
+
+    .tab .label
+      font-family: #{$engraved}
+      letter-spacing: .02em
+      text-transform: capitalize
+
+    .tab.active
+      color: var(--ss-bright-yellow)
+      background: radial-gradient(ellipse 60% 40% at 50% 60%, color-mix(in srgb, var(--ss-accent) 30%, transparent), transparent)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$engraved}
+  --ss-font-subhead: #{$engraved}
+  --ss-font-body: #{$serif}
+  --ss-font-alt: #{$serif}
+  --ss-shadow-1: 0 0 0 1px var(--skin-keyline)
+  --ss-shadow-2: 0 18px 40px color-mix(in srgb, var(--ss-black) 85%, transparent)
+  --ss-ease: #{$ease}
+  font-family: var(--ss-font-body)
+  font-size: 1.12rem
+  line-height: 1.5
+
+  :focus-visible
+    outline: 1px solid var(--ss-accent)
+    outline-offset: 3px
+
+  // The ledger: page content sits in a framed, translucent book page — a
+  // heavy dark edge, a keyline, a dotted inner rule and curled corners.
+  > .ss-container,
+  .blog--container
+    position: relative
+    isolation: isolate
+
+  > .ss-container,
+  .blog
+    &::before,
+    &::after
+      content: ''
+      position: absolute
+      z-index: -1
+      pointer-events: none
+
+    // Page face: the frame, set inside the container's gutters.
+    &::before
+      inset: 72px max(0px, calc(var(--ss-container-px, 16px) - 34px)) 40px
+      background: linear-gradient(color-mix(in srgb, var(--ss-bg) 86%, transparent), color-mix(in srgb, var(--skin-ink) 90%, transparent))
+      border: 1px solid var(--skin-keyline)
+      outline: 1px dotted var(--skin-dots)
+      outline-offset: -7px
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--ss-black) 88%, transparent), 0 0 0 8px var(--ss-line), 0 30px 80px var(--ss-black)
+      backdrop-filter: blur(3px)
+
+    // Corner brackets top-left and bottom-right.
+    &::after
+      inset: 82px max(10px, calc(var(--ss-container-px, 16px) - 24px)) 50px
+      background: var(--ss-fg)
+      opacity: .7
+      -webkit-mask: #{$corner} left top / 40px 40px no-repeat, #{$corner-br} right bottom / 40px 40px no-repeat
+      mask: #{$corner} left top / 40px 40px no-repeat, #{$corner-br} right bottom / 40px 40px no-repeat
+
+  > .ss-container
+    padding-top: 112px
+    padding-bottom: 96px
+
+  // The post layout has its own width; its frame reaches out past the text.
+  .blog
+    position: relative
+    isolation: isolate
+    padding: 40px 0 30px
+
+    &::before
+      inset: -40px -40px 0
+    &::after
+      inset: -30px -30px 10px
+
+  @media (max-width: 767px)
+    > .ss-container,
+    .blog
+      &::before
+        inset-inline: 4px
+        background: color-mix(in srgb, var(--ss-bg) 96%, transparent)
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--ss-black) 88%, transparent), 0 0 0 5px var(--ss-line)
+      &::after
+        inset-inline: 14px
+    .blog
+      &::before
+        inset-inline: -12px
+      &::after
+        inset-inline: -2px
+
+  // ---- Page titles: spectral capitals over a splash of blood ---------------
+  // Titles are the headings that carry the CutoutTitle text, plus the post
+  // title.
+  .ss-heading:has(.cutout),
+  h1.font-boston:has(.cutout),
+  .blog > h1:first-child
+    position: relative
+    isolation: isolate
+    width: 100%
+    font-family: #{$engraved-sc}
+    font-weight: 400
+    font-size: clamp(36px, 7vw, 58px)
+    letter-spacing: .07em
+    line-height: 1.05
+    text-transform: uppercase
+    text-align: left
+    color: var(--ss-bright-cyan)
+    text-shadow: var(--skin-spectral)
+    padding: .1em 0 22px
+    margin: .2em 0 .7em
+
+    // Blood behind the first letters.
+    &::before
+      content: ''
+      position: absolute
+      left: -18px
+      top: 50%
+      width: min(380px, 90%)
+      height: 1.5em
+      translate: 0 -55%
+      z-index: -1
+      background: var(--skin-blood)
+      opacity: .75
+      -webkit-mask: #{$splatter} left center / contain no-repeat
+      mask: #{$splatter} left center / contain no-repeat
+
+    // A long hairline with a crossing tick at its start, fading to the right.
+    &::after
+      content: ''
+      position: absolute
+      left: -10px
+      right: 0
+      bottom: 0
+      height: 18px
+      background: linear-gradient(90deg, var(--ss-fg-shine), color-mix(in srgb, var(--ss-fg) 50%, transparent) 40%, transparent)
+      -webkit-mask: linear-gradient(black, black) 0 50% / 100% 1px no-repeat, linear-gradient(black, black) 18px 0 / 1px 100% no-repeat
+      mask: linear-gradient(black, black) 0 50% / 100% 1px no-repeat, linear-gradient(black, black) 18px 0 / 1px 100% no-repeat
+
+  .blog > h1:first-child
+    font-size: clamp(30px, 6vw, 46px)
+    font-weight: 400
+
+  // ---- Section headings: amber, on a hairline curled at both ends ---------
+  .ss-heading:not(:has(.cutout)),
+  h2.font-boston,
+  .blog h2
+    position: relative
+    width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    letter-spacing: .01em
+    line-height: 1.2
+    color: var(--ss-accent)
+    text-shadow: 0 1px 0 var(--ss-black)
+    padding: 0 0 18px 6px
+    margin-top: 1.4em
+    margin-bottom: .6em
+
+    &::after
+      content: ''
+      position: absolute
+      left: 0
+      right: 0
+      bottom: 0
+      height: 16px
+      background: var(--skin-keyline)
+      @include curled-rule
+
+  // dssoca's own underline would double the blood hairline.
+  .ss-link .label::after
+    display: none
+
+  // dssoca's accent bar behind the heading text would fight the ornaments.
+  .ss-heading .txt::before
+    display: none
+
+  // ---- Links: parchment on a blood hairline --------------------------------
+  .ss-link,
+  .info a,
+  .experience a,
+  .blog p a
+    color: var(--ss-fg-shine)
+    text-decoration: none
+    border: 0
+    border-bottom: 1px solid var(--ss-red)
+    transition: color .25s #{$ease}, text-shadow .25s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-bright-red)
+      text-shadow: 0 0 .5em color-mix(in srgb, var(--ss-red) 55%, transparent)
+
+  // ---- Ledger panels: keyline + dotted inner rule + corner brackets -------
+  article.card,
+  .experience
+    position: relative
+    background: color-mix(in srgb, var(--skin-ink) 75%, transparent)
+    border: 1px solid var(--skin-keyline)
+    outline: 1px dotted var(--skin-dots)
+    outline-offset: -6px
+    border-radius: 0
+    filter: none
+    padding: 26px 28px
+    transition: background-color .3s #{$ease}, border-color .3s #{$ease}
+
+    &::after
+      content: ''
+      position: absolute
+      inset: 10px
+      pointer-events: none
+      background: var(--ss-fg)
+      opacity: .45
+      -webkit-mask: #{$corner} left top / 26px 26px no-repeat, #{$corner-br} right bottom / 26px 26px no-repeat
+      mask: #{$corner} left top / 26px 26px no-repeat, #{$corner-br} right bottom / 26px 26px no-repeat
+      transition: opacity .3s #{$ease}
+
+    // The chosen panel: the steel band of a selected menu row.
+    &:hover
+      background: linear-gradient(90deg, color-mix(in srgb, var(--skin-steel) 85%, transparent), color-mix(in srgb, var(--skin-steel) 45%, transparent))
+      border-color: color-mix(in srgb, var(--ss-bright-blue) 60%, transparent)
+
+      &::after
+        opacity: .8
+
+  .experience
+    margin-top: 22px
+
+  .experience a
+    width: fit-content
+
+  .experience h3,
+  article.card h3,
+  .post h2
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    letter-spacing: .01em
+    color: var(--ss-fg-shine)
+
+  .experience h3
+    font-size: 1.3rem
+
+  article.card h3
+    font-size: 23px
+    line-height: 1.2
+    color: var(--ss-accent)
+
+  article.card p,
+  article.card ul.features li
+    font-size: 1.02rem
+    line-height: 1.4
+
+  // Dates read like the right-aligned values of a stat sheet.
+  .experience .justify-between > span,
+  .post header span
+    font-family: #{$serif}
+    font-variant-numeric: tabular-nums oldstyle-nums
+    font-style: italic
+    white-space: nowrap
+    color: var(--ss-fg)
+
+  // The larger serif copy would otherwise push the card past its column
+  // (a bare 1fr track grows to its content's min-content width).
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+
+  article.card > section
+    min-width: 0
+
+  // Thumbnails framed like item slots.
+  article.card .thumb
+    border: 1px solid var(--skin-keyline)
+    box-shadow: inset 0 0 0 3px var(--ss-black), 0 0 0 3px color-mix(in srgb, var(--ss-black) 80%, transparent)
+
+  // ---- Post rows: a stat-sheet line over a curled hairline -----------------
+  .post
+    position: relative
+    background: transparent
+    border: 1px solid transparent
+    border-radius: 0
+    filter: none
+    padding: 6px 14px 14px
+    transition: background-color .25s #{$ease}, border-color .25s #{$ease}
+
+    &::after
+      content: ''
+      position: absolute
+      left: 4px
+      right: 4px
+      bottom: 0
+      height: 14px
+      background: var(--skin-keyline)
+      @include curled-rule(14px, 52px)
+
+    &:hover,
+    &:focus-visible
+      background: linear-gradient(90deg, color-mix(in srgb, var(--skin-steel) 90%, transparent), color-mix(in srgb, var(--skin-steel) 50%, transparent))
+      border-color: color-mix(in srgb, var(--ss-bright-blue) 55%, transparent)
+
+  .post h2
+    font-size: 1.3rem
+
+  .post .tags li
+    font-family: #{$serif}
+    font-style: italic
+    font-size: .85rem
+    color: var(--ss-fg-faint)
+
+  // ---- Buttons: bare engraved lettering; chosen = an amber streak ---------
+  .ss-btn,
+  article.card a.btn
+    position: relative
+    background: transparent
+    border: 1px solid transparent
+    border-radius: 0
+    opacity: 1
+    padding: 6px 18px
+    font-family: var(--ss-font-display)
+    letter-spacing: .02em
+    color: var(--ss-fg)
+    transition: color .3s #{$ease}, background-color .3s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      border-color: transparent
+      color: var(--ss-bright-yellow)
+      background: radial-gradient(ellipse 50% 32% at 50% 58%, color-mix(in srgb, var(--ss-accent) 55%, transparent), color-mix(in srgb, var(--ss-accent) 10%, transparent) 65%, transparent 80%), linear-gradient(90deg, transparent, color-mix(in srgb, var(--ss-accent) 75%, transparent) 50%, transparent) center 78% / 100% 1px no-repeat
+      text-shadow: 0 0 .5em color-mix(in srgb, var(--ss-accent) 60%, transparent)
+
+  // ---- Home: the portrait is an oval cameo in a double ring ---------------
+  .image
+    width: 190px
+    height: 240px
+    border-radius: 50%
+    box-shadow: 0 0 0 2px var(--ss-black), 0 0 0 3px var(--ss-accent), 0 0 0 8px var(--ss-black), 0 0 0 9px var(--skin-keyline), 0 14px 40px var(--ss-black)
+
+    img
+      object-fit: cover
+      filter: sepia(.35) saturate(.7) contrast(1.05)
+
+  // Media cards: item slots that light up.
+  .video-card
+    border: 1px solid var(--skin-keyline)
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ss-black) 70%, transparent), 0 0 0 4px color-mix(in srgb, var(--ss-black) 80%, transparent)
+
+    &:hover
+      border-color: color-mix(in srgb, var(--ss-bright-blue) 70%, transparent)
+
+    a.video-content
+      font-family: #{$engraved-sc}
+      font-size: 1.3rem
+      letter-spacing: .06em
+      color: var(--ss-bright-cyan)
+      text-shadow: var(--skin-spectral)
+
+  // ---- Posts: illuminated first letter ------------------------------------
+  .blog > p:first-of-type::first-letter
+    float: left
+    font-family: #{$engraved}
+    font-size: 3.6em
+    line-height: .85
+    padding: .06em .1em 0 0
+    color: var(--ss-red)
+    text-shadow: 0 2px 0 var(--ss-black)
+
+  .blog hr
+    background: var(--skin-keyline)
+
+// Phones: keep the title's blood and hairline inside the narrow frame.
+@media (max-width: 767px)
+  #{$page}
+    .ss-heading:has(.cutout),
+    h1.font-boston:has(.cutout),
+    .blog > h1:first-child
+      &::before,
+      &::after
+        left: 0
+
+// ---- Motion ---------------------------------------------------------------
+// Titles rise out of the fog; the moon reddens with the scroll; panels come
+// in from the dark. All CSS; reduced motion keeps a still, pale moon.
+@keyframes skin-hunter-rise
+  from
+    opacity: 0
+    letter-spacing: .22em
+    filter: blur(8px)
+  to
+    opacity: 1
+    filter: blur(0)
+
+@keyframes skin-hunter-moon
+  to
+    --skin-hunter-blood: 85%
+
+@keyframes skin-hunter-emerge
+  from
+    opacity: 0
+    translate: 0 14px
+  to
+    opacity: 1
+    translate: 0 0
+
+@media (prefers-reduced-motion: no-preference)
+  #{$page}
+    .ss-heading:has(.cutout),
+    h1.font-boston:has(.cutout),
+    .blog > h1:first-child
+      animation: skin-hunter-rise 1.6s #{$ease} both
+
+  @supports (animation-timeline: scroll())
+    #{$skin} main
+      animation: skin-hunter-moon linear both
+      animation-timeline: scroll(root)
+
+  @supports (animation-timeline: view())
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-hunter-emerge linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 60%
