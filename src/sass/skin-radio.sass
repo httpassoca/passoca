@@ -1,0 +1,554 @@
+// "Radio" skin — the structural layer of the Radio theme (palette lives in
+// src/lib/radio-theme.ts). After a band's public-library site and two of its
+// record eras:
+//   - the library: a black masthead in engraved serif capitals, a row of
+//     square colour swatches (one per era), tiles laid on a coloured mat;
+//   - the wax era: a black ground spattered with dripping spectrum colour,
+//     titles stacked in rows of repeated capitals, each row its own hue and
+//     knocked out of step, with "/" and "_" typed into the gaps;
+//   - the ice era: a jagged range of cold peaks under a red sky along the
+//     bottom of the screen, cracked by pen hatching; scratchy biro rules and
+//     typed captions.
+// Scoped to html[data-skin='radio']; colours come from the --ss-* slots only
+// (the drawings are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='radio']"
+$page: "html[data-skin='radio'] .skin-page:not([data-skin-plain])"
+
+$caps: "'Jost', 'Futura', 'Century Gothic', sans-serif"
+$serif: "'Lusitana', 'Iowan Old Style', Georgia, serif"
+// Lusitana's curly apostrophe is set very wide, so running text uses a
+// second serif; Lusitana keeps the masthead, titles and card heads.
+$book: "'Crimson Pro', 'Iowan Old Style', Georgia, serif"
+$mono: "'Overpass Mono', 'JetBrains Mono', ui-monospace, monospace"
+$typed: "'Special Elite', 'Courier New', ui-monospace, monospace"
+$ease: cubic-bezier(.2, .7, .2, 1)
+
+// Drawings, made for this theme and used as masks.
+// A jagged range of peaks (a paler range behind), cracked by facet lines and
+// pen hatching; tiles horizontally.
+$range: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='1200' height='320' fill='white'/%3E%3Cpath d='M46 161 L63 247 L88 270 M139 203 L152 280 L158 329 M219 151 L202 217 L184 305 M298 105 L285 141 L270 263 M375 175 L386 260 L401 301 M445 99 L435 174 L431 221 M509 92 L503 128 L495 225 M584 107 L573 161 L564 238 M647 51 L636 131 L623 206 M721 61 L727 120 L738 188 M790 61 L776 101 L764 205 M833 132 L817 172 L802 283 M883 38 L904 118 L927 167 M935 34 L956 115 L974 147 M1020 87 L1026 170 L1035 244 M1096 154 L1077 213 L1062 334 M1179 135 L1159 173 L1136 320' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='bevel'/%3E%3Cpath d='M402 180 l15 -14 M946 238 l24 -14 M1074 214 l22 -11 M752 225 l9 -8 M186 203 l18 -13 M742 187 l18 -11 M1116 173 l17 -14 M648 228 l13 -13 M160 310 l12 -11 M633 273 l13 -12 M99 170 l25 -16 M65 210 l19 -16 M512 266 l21 -12 M114 313 l9 -11 M1010 235 l14 -8 M1155 183 l21 -11 M345 261 l19 -11 M120 257 l17 -10 M928 308 l13 -11 M928 274 l18 -12 M561 224 l23 -15 M300 178 l20 -16 M1089 195 l23 -18 M693 196 l10 -8 M557 281 l25 -19 M1029 242 l10 -11 M728 300 l9 -11 M626 243 l25 -18 M575 274 l16 -14 M601 237 l13 -11 M23 271 l25 -19 M513 233 l16 -11 M591 278 l19 -12 M560 314 l19 -15 M836 239 l13 -13 M921 243 l18 -13 M290 285 l13 -8 M741 272 l17 -14 M161 256 l13 -11 M1189 282 l21 -13 M1132 313 l16 -13 M56 200 l13 -11 M903 309 l13 -8 M369 311 l9 -8 M463 192 l9 -6 M226 231 l13 -10 M396 290 l9 -8 M952 239 l20 -15 M147 301 l14 -8 M765 150 l19 -13 M570 254 l11 -11 M1120 245 l9 -9 M617 174 l17 -13 M1049 236 l26 -15 M720 183 l21 -14 M1154 314 l25 -15 M957 186 l13 -11 M783 294 l23 -13 M272 305 l10 -7 M1 247 l11 -8 M1158 307 l25 -14 M666 311 l26 -16 M879 260 l15 -11 M596 272 l20 -13 M325 302 l16 -13 M616 277 l16 -11 M40 231 l17 -12 M586 186 l23 -12 M249 309 l22 -12 M600 160 l12 -12' fill='none' stroke='black' stroke-width='1.1'/%3E%3C/mask%3E%3C/defs%3E%3Cpath d='M0 320 L0 210 L33 72 L85 134 L111 77 L152 193 L200 87 L222 163 L240 146 L288 185 L322 159 L354 210 L384 169 L432 168 L484 113 L532 194 L575 166 L602 179 L634 133 L661 174 L712 128 L754 204 L772 112 L794 204 L822 89 L842 173 L879 147 L898 133 L933 169 L981 165 L1023 137 L1068 215 L1111 149 L1157 150 L1183 149 L1200 210 L1200 320 Z' fill='black' fill-opacity='.4'/%3E%3Cpath d='M0 320 L0 260 L46 157 L93 180 L139 199 L189 190 L219 147 L248 263 L298 101 L346 232 L375 171 L399 190 L445 95 L482 220 L509 88 L532 245 L584 103 L604 183 L647 47 L693 252 L721 57 L739 231 L790 57 L812 217 L833 128 L853 188 L883 34 L916 267 L935 30 L982 207 L1020 83 L1066 186 L1096 150 L1147 228 L1179 131 L1200 260 L1200 320 Z' fill='black' mask='url(%23m)'/%3E%3C/svg%3E")
+// Wax splatter: drops, spatter and a few drips running down.
+$splat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Cg fill='black'%3E%3Ccircle cx='172' cy='432' r='2.4'/%3E%3Ccircle cx='432' cy='654' r='1.1'/%3E%3Ccircle cx='494' cy='867' r='0.9'/%3E%3Ccircle cx='815' cy='490' r='1.8'/%3E%3Ccircle cx='191' cy='521' r='1.8'/%3E%3Ccircle cx='245' cy='811' r='0.7'/%3E%3Ccircle cx='18' cy='383' r='1.8'/%3E%3Ccircle cx='442' cy='74' r='0.9'/%3E%3Ccircle cx='816' cy='773' r='0.9'/%3E%3Ccircle cx='242' cy='714' r='0.7'/%3E%3Ccircle cx='451' cy='760' r='1.4'/%3E%3Ccircle cx='634' cy='456' r='0.7'/%3E%3Ccircle cx='340' cy='557' r='1.4'/%3E%3Ccircle cx='714' cy='122' r='2.4'/%3E%3Ccircle cx='381' cy='27' r='0.9'/%3E%3Ccircle cx='762' cy='841' r='0.7'/%3E%3Ccircle cx='131' cy='832' r='0.7'/%3E%3Ccircle cx='468' cy='168' r='1.8'/%3E%3Ccircle cx='749' cy='355' r='1.4'/%3E%3Ccircle cx='500' cy='158' r='0.9'/%3E%3Ccircle cx='685' cy='42' r='1.4'/%3E%3Ccircle cx='890' cy='843' r='0.9'/%3E%3Ccircle cx='80' cy='802' r='0.9'/%3E%3Ccircle cx='217' cy='693' r='2.4'/%3E%3Ccircle cx='776' cy='785' r='1.8'/%3E%3Ccircle cx='751' cy='76' r='0.7'/%3E%3Ccircle cx='577' cy='491' r='1.8'/%3E%3Ccircle cx='850' cy='401' r='0.9'/%3E%3Ccircle cx='353' cy='153' r='1.8'/%3E%3Ccircle cx='423' cy='302' r='1.1'/%3E%3Ccircle cx='466' cy='517' r='1.4'/%3E%3Ccircle cx='329' cy='500' r='1.4'/%3E%3Ccircle cx='276' cy='31' r='0.7'/%3E%3Ccircle cx='166' cy='739' r='2.4'/%3E%3Ccircle cx='511' cy='6' r='1.4'/%3E%3Ccircle cx='75' cy='567' r='1.8'/%3E%3Ccircle cx='770' cy='538' r='0.9'/%3E%3Ccircle cx='589' cy='627' r='1.1'/%3E%3Ccircle cx='573' cy='641' r='0.7'/%3E%3Ccircle cx='189' cy='689' r='0.9'/%3E%3Ccircle cx='645' cy='360' r='1.1'/%3E%3Ccircle cx='358' cy='784' r='1.8'/%3E%3Ccircle cx='317' cy='255' r='0.7'/%3E%3Ccircle cx='176' cy='71' r='0.9'/%3E%3Ccircle cx='799' cy='443' r='1.1'/%3E%3Ccircle cx='167' cy='703' r='0.7'/%3E%3Ccircle cx='696' cy='536' r='2.4'/%3E%3Ccircle cx='251' cy='420' r='0.9'/%3E%3Ccircle cx='763' cy='608' r='0.7'/%3E%3Ccircle cx='358' cy='506' r='1.8'/%3E%3Ccircle cx='388' cy='686' r='0.9'/%3E%3Ccircle cx='255' cy='170' r='1.8'/%3E%3Ccircle cx='74' cy='453' r='1.4'/%3E%3Ccircle cx='796' cy='763' r='1.4'/%3E%3Ccircle cx='62' cy='861' r='1.1'/%3E%3Ccircle cx='57' cy='877' r='1.1'/%3E%3Ccircle cx='678' cy='300' r='0.7'/%3E%3Ccircle cx='433' cy='258' r='0.9'/%3E%3Ccircle cx='407' cy='75' r='1.1'/%3E%3Ccircle cx='664' cy='153' r='0.9'/%3E%3Ccircle cx='767' cy='749' r='1.4'/%3E%3Ccircle cx='54' cy='262' r='0.9'/%3E%3Ccircle cx='669' cy='542' r='2.4'/%3E%3Ccircle cx='494' cy='32' r='0.9'/%3E%3Ccircle cx='862' cy='378' r='0.9'/%3E%3Ccircle cx='381' cy='619' r='1.4'/%3E%3Ccircle cx='500' cy='599' r='1.4'/%3E%3Ccircle cx='319' cy='146' r='1.8'/%3E%3Ccircle cx='606' cy='286' r='0.9'/%3E%3Ccircle cx='790' cy='742' r='0.7'/%3E%3Cellipse cx='424.0' cy='727.9' rx='5.4' ry='4.4' transform='rotate(149 424.0 727.9)'/%3E%3Cellipse cx='420.5' cy='732.2' rx='5.9' ry='4.8' transform='rotate(35 420.5 732.2)'/%3E%3Cellipse cx='418.6' cy='728.4' rx='4.1' ry='3.0' transform='rotate(114 418.6 728.4)'/%3E%3Ccircle cx='433.2' cy='745.9' r='1.5'/%3E%3Ccircle cx='431.8' cy='742.0' r='1.5'/%3E%3Ccircle cx='405.5' cy='742.8' r='1.1'/%3E%3Ccircle cx='429.0' cy='748.4' r='1.1'/%3E%3Ccircle cx='417.1' cy='716.0' r='0.8'/%3E%3Ccircle cx='409.1' cy='721.9' r='0.8'/%3E%3Ccircle cx='423.3' cy='722.1' r='2.0'/%3E%3Ccircle cx='430.1' cy='720.6' r='1.1'/%3E%3Ccircle cx='428.2' cy='721.6' r='1.5'/%3E%3Ccircle cx='420.7' cy='719.0' r='1.1'/%3E%3Ccircle cx='413.8' cy='749.3' r='1.5'/%3E%3Ccircle cx='428.6' cy='714.1' r='2.0'/%3E%3Cellipse cx='588.0' cy='646.2' rx='4.9' ry='2.8' transform='rotate(179 588.0 646.2)'/%3E%3Cellipse cx='588.6' cy='646.3' rx='3.4' ry='3.3' transform='rotate(83 588.6 646.3)'/%3E%3Cellipse cx='590.4' cy='644.3' rx='3.6' ry='4.0' transform='rotate(27 590.4 644.3)'/%3E%3Ccircle cx='594.8' cy='648.5' r='2.0'/%3E%3Ccircle cx='572.5' cy='644.5' r='2.0'/%3E%3Ccircle cx='576.6' cy='647.1' r='2.0'/%3E%3Ccircle cx='594.5' cy='648.1' r='2.0'/%3E%3Ccircle cx='597.2' cy='647.5' r='2.0'/%3E%3Ccircle cx='586.2' cy='634.0' r='1.1'/%3E%3Ccircle cx='580.0' cy='650.9' r='1.1'/%3E%3Ccircle cx='577.4' cy='633.5' r='0.8'/%3E%3Ccircle cx='596.3' cy='647.0' r='1.5'/%3E%3Ccircle cx='584.9' cy='630.3' r='2.0'/%3E%3Ccircle cx='578.3' cy='635.1' r='1.5'/%3E%3Ccircle cx='588.5' cy='660.2' r='2.0'/%3E%3Cpath d='M586.7 645.0 C586.7 717.5 587.7 746.5 587.7 790.0 L589.3 790.0 C589.3 746.5 590.2 717.5 590.2 645.0 Z'/%3E%3Ccircle cx='588.5' cy='790.0' r='1.5'/%3E%3Cellipse cx='756.8' cy='34.8' rx='4.9' ry='3.3' transform='rotate(141 756.8 34.8)'/%3E%3Cellipse cx='755.9' cy='36.1' rx='5.5' ry='3.8' transform='rotate(118 755.9 36.1)'/%3E%3Cellipse cx='761.1' cy='39.2' rx='4.3' ry='3.9' transform='rotate(173 761.1 39.2)'/%3E%3Ccircle cx='747.0' cy='47.5' r='1.1'/%3E%3Ccircle cx='756.6' cy='56.2' r='1.5'/%3E%3Ccircle cx='737.9' cy='34.1' r='1.1'/%3E%3Ccircle cx='770.1' cy='27.1' r='1.1'/%3E%3Ccircle cx='747.9' cy='28.9' r='2.0'/%3E%3Ccircle cx='765.5' cy='47.4' r='2.0'/%3E%3Ccircle cx='742.9' cy='42.3' r='1.5'/%3E%3Ccircle cx='749.8' cy='21.2' r='1.5'/%3E%3Cellipse cx='221.3' cy='250.6' rx='4.7' ry='2.9' transform='rotate(19 221.3 250.6)'/%3E%3Cellipse cx='222.0' cy='247.7' rx='4.2' ry='3.5' transform='rotate(61 222.0 247.7)'/%3E%3Cellipse cx='224.5' cy='252.2' rx='3.3' ry='4.0' transform='rotate(48 224.5 252.2)'/%3E%3Ccircle cx='217.2' cy='255.1' r='1.1'/%3E%3Ccircle cx='231.3' cy='260.6' r='2.0'/%3E%3Ccircle cx='214.7' cy='248.6' r='1.1'/%3E%3Ccircle cx='209.0' cy='257.4' r='1.1'/%3E%3Ccircle cx='224.2' cy='264.0' r='2.0'/%3E%3Ccircle cx='227.3' cy='245.2' r='0.8'/%3E%3Ccircle cx='235.2' cy='257.3' r='1.1'/%3E%3Ccircle cx='228.6' cy='259.4' r='2.0'/%3E%3Ccircle cx='208.0' cy='252.6' r='1.5'/%3E%3Cpath d='M219.5 250.0 C219.5 292.5 220.4 309.5 220.4 335.0 L221.8 335.0 C221.8 309.5 222.7 292.5 222.7 250.0 Z'/%3E%3Ccircle cx='221.1' cy='335.0' r='1.4'/%3E%3Cellipse cx='687.0' cy='669.9' rx='3.1' ry='3.1' transform='rotate(173 687.0 669.9)'/%3E%3Cellipse cx='686.6' cy='671.3' rx='3.7' ry='2.5' transform='rotate(149 686.6 671.3)'/%3E%3Cellipse cx='685.0' cy='672.9' rx='4.3' ry='2.5' transform='rotate(26 685.0 672.9)'/%3E%3Ccircle cx='695.7' cy='667.0' r='2.0'/%3E%3Ccircle cx='687.8' cy='680.3' r='2.0'/%3E%3Ccircle cx='697.7' cy='678.8' r='1.1'/%3E%3Ccircle cx='671.5' cy='671.8' r='1.1'/%3E%3Ccircle cx='695.2' cy='673.4' r='2.0'/%3E%3Ccircle cx='692.7' cy='684.5' r='0.8'/%3E%3Ccircle cx='695.9' cy='664.7' r='1.1'/%3E%3Cellipse cx='349.9' cy='431.8' rx='6.0' ry='3.0' transform='rotate(90 349.9 431.8)'/%3E%3Cellipse cx='344.9' cy='427.5' rx='4.0' ry='3.8' transform='rotate(41 344.9 427.5)'/%3E%3Cellipse cx='344.9' cy='432.1' rx='5.2' ry='3.9' transform='rotate(57 344.9 432.1)'/%3E%3Ccircle cx='329.9' cy='422.9' r='1.5'/%3E%3Ccircle cx='357.1' cy='422.6' r='1.1'/%3E%3Ccircle cx='336.9' cy='442.6' r='1.5'/%3E%3Ccircle cx='328.4' cy='419.8' r='2.0'/%3E%3Ccircle cx='364.2' cy='424.0' r='1.1'/%3E%3Ccircle cx='346.4' cy='417.4' r='1.5'/%3E%3Ccircle cx='358.9' cy='419.7' r='0.8'/%3E%3Ccircle cx='355.9' cy='443.3' r='2.0'/%3E%3Ccircle cx='349.3' cy='411.3' r='1.1'/%3E%3Ccircle cx='346.7' cy='443.1' r='2.0'/%3E%3Cpath d='M345.1 429.0 C345.1 465.5 346.1 480.1 346.1 502.0 L347.8 502.0 C347.8 480.1 348.8 465.5 348.8 429.0 Z'/%3E%3Ccircle cx='346.9' cy='502.0' r='1.6'/%3E%3Cellipse cx='500.4' cy='239.2' rx='3.9' ry='2.8' transform='rotate(35 500.4 239.2)'/%3E%3Cellipse cx='500.2' cy='242.5' rx='3.8' ry='2.9' transform='rotate(0 500.2 242.5)'/%3E%3Cellipse cx='500.4' cy='241.8' rx='3.6' ry='3.7' transform='rotate(117 500.4 241.8)'/%3E%3Ccircle cx='484.2' cy='241.3' r='2.0'/%3E%3Ccircle cx='495.6' cy='233.6' r='1.1'/%3E%3Ccircle cx='487.8' cy='240.0' r='2.0'/%3E%3Ccircle cx='488.8' cy='235.8' r='0.8'/%3E%3Ccircle cx='508.1' cy='229.7' r='1.5'/%3E%3Ccircle cx='491.4' cy='228.7' r='2.0'/%3E%3Ccircle cx='503.1' cy='225.2' r='1.1'/%3E%3Cpath d='M498.6 240.0 C498.6 264.5 499.7 274.3 499.7 289.0 L501.4 289.0 C501.4 274.3 502.5 264.5 502.5 240.0 Z'/%3E%3Ccircle cx='500.6' cy='289.0' r='1.6'/%3E%3Cellipse cx='281.7' cy='680.2' rx='4.6' ry='4.5' transform='rotate(75 281.7 680.2)'/%3E%3Cellipse cx='284.9' cy='678.1' rx='4.2' ry='4.7' transform='rotate(126 284.9 678.1)'/%3E%3Cellipse cx='282.2' cy='679.2' rx='4.8' ry='4.4' transform='rotate(94 282.2 679.2)'/%3E%3Ccircle cx='287.8' cy='688.1' r='0.8'/%3E%3Ccircle cx='282.5' cy='696.7' r='0.8'/%3E%3Ccircle cx='297.9' cy='691.6' r='0.8'/%3E%3Ccircle cx='295.8' cy='677.7' r='2.0'/%3E%3Ccircle cx='268.7' cy='679.2' r='1.5'/%3E%3Ccircle cx='275.5' cy='681.8' r='1.5'/%3E%3Cpath d='M281.0 678.0 C281.0 746.0 282.2 773.2 282.2 814.0 L284.2 814.0 C284.2 773.2 285.4 746.0 285.4 678.0 Z'/%3E%3Ccircle cx='283.2' cy='814.0' r='1.9'/%3E%3Cellipse cx='694.2' cy='496.1' rx='9.7' ry='10.5' transform='rotate(116 694.2 496.1)'/%3E%3Cellipse cx='697.8' cy='500.8' rx='13.5' ry='10.0' transform='rotate(88 697.8 500.8)'/%3E%3Cellipse cx='692.9' cy='492.3' rx='12.9' ry='7.9' transform='rotate(84 692.9 492.3)'/%3E%3Ccircle cx='697.5' cy='517.3' r='1.1'/%3E%3Ccircle cx='698.9' cy='516.0' r='1.1'/%3E%3Ccircle cx='707.4' cy='476.4' r='0.8'/%3E%3Ccircle cx='710.9' cy='528.0' r='2.0'/%3E%3Ccircle cx='709.3' cy='512.8' r='1.1'/%3E%3Ccircle cx='671.9' cy='491.8' r='1.1'/%3E%3Ccircle cx='699.4' cy='530.3' r='1.1'/%3E%3Ccircle cx='702.8' cy='529.7' r='0.8'/%3E%3Cpath d='M685.3 497.0 C685.3 537.0 688.3 553.0 688.3 577.0 L693.3 577.0 C693.3 553.0 696.3 537.0 696.3 497.0 Z'/%3E%3Ccircle cx='690.8' cy='577.0' r='4.7'/%3E%3Cpath d='M690.4 497.0 C690.4 567.0 693.0 595.0 693.0 637.0 L697.2 637.0 C697.2 595.0 699.8 567.0 699.8 497.0 Z'/%3E%3Ccircle cx='695.1' cy='637.0' r='4.1'/%3E%3C/g%3E%3C/svg%3E")
+// A scratchy biro rule, drawn twice and a little off.
+$scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath stroke-width='1.6' d='M2 8 C30 5 52 10 80 7 S130 4 160 8 S210 10 238 6'/%3E%3Cpath stroke-width='1' d='M6 10 C40 8 60 12 96 9 S150 6 180 10 S220 11 236 9'/%3E%3Cpath stroke-width='.9' d='M150 3 l14 9 M160 2 l14 9 M170 3 l13 8'/%3E%3C/g%3E%3C/svg%3E")
+
+// The spectrum, in the wax era's row order.
+@mixin spectrum-vars
+  --skin-orange: color-mix(in oklab, var(--ss-red) 45%, var(--ss-yellow))
+  --skin-s1: var(--ss-yellow)
+  --skin-s2: var(--ss-blue)
+  --skin-s3: var(--skin-orange)
+  --skin-s4: var(--ss-green)
+  --skin-s5: var(--ss-red)
+  --skin-s6: var(--ss-cyan)
+
+#{$skin}
+  @include spectrum-vars
+  --skin-coal: color-mix(in oklab, var(--ss-bg) 93%, var(--ss-bright-white))
+  --skin-ice: color-mix(in oklab, var(--ss-bright-cyan) 55%, var(--ss-bright-white))
+  --skin-sky: color-mix(in oklab, var(--ss-red) 80%, var(--ss-black))
+
+  main
+    isolation: isolate
+    // Red sky low on the screen, behind the peaks.
+    background-image: linear-gradient(to bottom, transparent 52%, color-mix(in srgb, var(--skin-sky) 16%, transparent) 74%, color-mix(in srgb, var(--skin-sky) 34%, transparent) 88%, color-mix(in srgb, var(--skin-sky) 10%, transparent))
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      z-index: -1
+      pointer-events: none
+
+    // The range: ice at the peaks, blue in the valleys, sinking into black.
+    &::before
+      left: 0
+      right: 0
+      bottom: 0
+      height: clamp(120px, 26vh, 260px)
+      background: linear-gradient(to bottom, var(--skin-ice), color-mix(in oklab, var(--ss-blue) 60%, var(--skin-ice)) 38%, color-mix(in oklab, var(--ss-blue) 40%, var(--ss-bg)) 70%, var(--ss-bg))
+      opacity: .4
+      -webkit-mask: #{$range} 0 100% / auto 100% repeat-x
+      mask: #{$range} 0 100% / auto 100% repeat-x
+
+    // Wax spatter in spectrum colour, thickest at the sides of the screen.
+    &::after
+      inset: 0
+      background: linear-gradient(105deg, var(--ss-red), var(--skin-orange) 16%, var(--ss-yellow) 30%, var(--ss-green) 46%, var(--ss-cyan) 60%, var(--ss-blue) 74%, var(--ss-magenta) 88%, var(--ss-red))
+      opacity: .55
+      -webkit-mask: #{$splat} 0 0 / 900px 900px, linear-gradient(90deg, black 6%, transparent 32% 68%, black 94%)
+      -webkit-mask-composite: source-in
+      mask: #{$splat} 0 0 / 900px 900px, linear-gradient(90deg, black 6%, transparent 32% 68%, black 94%)
+      mask-composite: intersect
+
+  // ---- Topbar: the library masthead. Engraved capitals; the tab digit
+  // becomes the era swatch, and the chosen one gets the bevelled frame.
+  .ss-topbar
+    background: var(--ss-black)
+    border-bottom: 1px solid var(--ss-line)
+
+    .logo
+      color: var(--ss-accent)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      gap: 2px
+      padding-inline: 10px
+      align-items: center
+
+    .ws .tab:nth-child(4n + 1)
+      --skin-c: var(--skin-s1)
+    .ws .tab:nth-child(4n + 2)
+      --skin-c: var(--skin-s5)
+    .ws .tab:nth-child(4n + 3)
+      --skin-c: var(--skin-s2)
+    .ws .tab:nth-child(4n + 4)
+      --skin-c: var(--skin-s4)
+
+    .ws .tab
+      font-family: #{$serif}
+      font-size: 17px
+      letter-spacing: .06em
+      text-transform: uppercase
+      color: var(--ss-fg)
+      background: transparent
+      border: 0
+      border-radius: 0
+      height: auto
+      padding: 6px 12px 6px 8px
+      transition: color .2s #{$ease}
+
+    .ws .tab .n
+      display: inline-grid
+      place-items: center
+      width: 22px
+      height: 22px
+      margin-right: 9px
+      font-family: #{$mono}
+      font-size: 11px
+      font-weight: 700
+      line-height: 1
+      color: var(--ss-black)
+      opacity: 1
+      background: var(--skin-c)
+      transition: box-shadow .2s #{$ease}
+
+    .ws .tab:hover
+      color: var(--skin-c)
+      background: transparent
+
+    .ws .tab.active
+      color: var(--ss-fg-shine)
+      background: transparent
+      box-shadow: none
+
+    // Bevel: a black inner gap, then a pale outer frame.
+    .ws .tab.active .n
+      box-shadow: inset 0 0 0 2px var(--ss-black), 0 0 0 2px var(--ss-bright-black)
+
+  .ss-bottom-nav
+    background: var(--ss-black)
+    border-top: 1px solid var(--ss-line)
+
+    .tab .label
+      font-family: #{$mono}
+      text-transform: uppercase
+      letter-spacing: .04em
+
+    .tab.active
+      color: var(--ss-accent)
+      background: color-mix(in srgb, var(--ss-accent) 12%, transparent)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$caps}
+  --ss-font-subhead: #{$serif}
+  --ss-font-body: #{$book}
+  --ss-font-alt: #{$mono}
+  --ss-font-mono: #{$mono}
+  --ss-fg-on-primary: var(--ss-black)
+  --ss-radius: 0
+  --ss-shadow-1: none
+  --ss-shadow-2: 0 0 0 1px var(--ss-line)
+  --ss-ease: #{$ease}
+  font-family: var(--ss-font-body)
+  font-size: 1.16rem
+  line-height: 1.45
+  overflow-x: clip
+
+  // Headings: wide spaced capitals with the title repeated in rows above
+  // it, each row another hue, fainter, and knocked out of step; a scratchy
+  // biro rule underneath.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    position: relative
+    width: fit-content
+    max-width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 500
+    text-transform: uppercase
+    letter-spacing: .14em
+    word-spacing: .12em
+    // Narrow screens (where titles wrap): one ghost row, in the gap left by
+    // a tall line-height, so wrapped lines never collide with the repeats.
+    line-height: 2
+    color: var(--skin-s1)
+    text-shadow: .3em -.98em 0 color-mix(in srgb, var(--skin-s2) 62%, transparent)
+    padding-top: .3em
+    padding-bottom: 14px
+    margin-top: 0
+    margin-bottom: .55em
+
+    // Wide screens: the full stack — three rows above, fading out. (Not on
+    // the home title: a name that long wraps even on desktop.)
+    &:not(h1.font-boston)
+      @media (min-width: 768px)
+        line-height: 1.02
+        text-shadow: .32em -1.02em 0 color-mix(in srgb, var(--skin-s2) 70%, transparent), -.18em -2.04em 0 color-mix(in srgb, var(--skin-s3) 38%, transparent), .5em -3.06em 0 color-mix(in srgb, var(--skin-s4) 16%, transparent)
+        padding-top: 2.2em
+        padding-bottom: 20px
+        margin-top: .9em
+
+    &::after
+      content: ''
+      position: absolute
+      left: -4px
+      bottom: 0
+      width: min(100%, 260px)
+      height: 12px
+      background: var(--ss-fg)
+      opacity: .8
+      -webkit-mask: #{$scribble} 0 0 / 100% 100% no-repeat
+      mask: #{$scribble} 0 0 / 100% 100% no-repeat
+
+  h2.font-boston
+    font-size: clamp(22px, 4.6vw, 32px)
+    margin-top: 1.2em
+
+  // dssoca's accent bar behind the heading text would fight the rows.
+  .ss-heading .txt::before
+    display: none
+
+  // Per-letter titles (CutoutTitle): letters fall out of step — some get a
+  // gap after them, some a typed "/" or "_" — and nudge up or down a hair.
+  .cutout
+    display: inline
+    line-height: inherit
+
+  .cutout .w
+    display: inline-block
+    white-space: nowrap
+
+  .cutout .l
+    display: inline-block
+    translate: 0 calc(var(--y) * .6)
+
+    // At most one of each per word, at fixed positions, so titles stay
+    // readable.
+    &.v1:nth-child(3):not(:last-child)
+      margin-right: .32em
+
+    &.v2:nth-child(4):not(:last-child)::before
+      content: '/' / ''
+      margin-right: .04em
+
+    &.v3:last-child::after
+      content: '_' / ''
+
+  // Links: the accent with a hairline that thickens into a highlighter.
+  .ss-link,
+  .info a,
+  .experience a
+    color: var(--ss-accent)
+    text-decoration: none
+    border: 0
+    background: linear-gradient(color-mix(in srgb, var(--ss-accent) 22%, transparent), color-mix(in srgb, var(--ss-accent) 22%, transparent)) 0 100% / 100% 1px no-repeat
+    transition: background-size .2s #{$ease}, color .2s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-fg-shine)
+      background-size: 100% 100%
+
+  // Panels: tiles on the library's coloured mat. Each one gets its own era
+  // colour, cycling through the spectrum.
+  article.card,
+  .experience
+    --skin-mat: var(--skin-s1)
+    position: relative
+    background: var(--skin-coal)
+    border: 0
+    border-radius: 0
+    box-shadow: 0 0 0 10px var(--skin-mat)
+    filter: none
+    padding: 24px 28px
+    margin-inline: 10px
+
+    @media (max-width: 767px)
+      padding: 18px 16px
+    transition: box-shadow .25s #{$ease}, translate .25s #{$ease}
+
+    &:hover
+      box-shadow: 0 0 0 10px var(--skin-mat), 0 0 0 12px var(--ss-black), 0 0 0 14px var(--ss-bright-white)
+
+  .experience:nth-child(5n + 2),
+  .projects-grid > :nth-child(5n + 2) article.card,
+  .projects-grid > article.card:nth-child(5n + 2)
+    --skin-mat: var(--skin-s5)
+  .experience:nth-child(5n + 3),
+  .projects-grid > :nth-child(5n + 3) article.card,
+  .projects-grid > article.card:nth-child(5n + 3)
+    --skin-mat: var(--skin-s2)
+  .experience:nth-child(5n + 4),
+  .projects-grid > :nth-child(5n + 4) article.card,
+  .projects-grid > article.card:nth-child(5n + 4)
+    --skin-mat: var(--skin-s4)
+  .experience:nth-child(5n),
+  .projects-grid > :nth-child(5n) article.card,
+  .projects-grid > article.card:nth-child(5n)
+    --skin-mat: var(--skin-s3)
+
+  .experience
+    margin-top: 34px
+
+  .experience a
+    width: fit-content
+
+  // Lists read like a tracklist: a heavy rule down the left.
+  .experience ul,
+  article.card ul.features
+    border-left: 3px solid var(--ss-fg)
+    padding-left: 16px
+    margin-left: 2px
+
+  .experience ul li,
+  article.card ul.features li
+    list-style: none
+
+  .post h2,
+  article.card h3,
+  .experience h3
+    font-family: #{$serif}
+    font-weight: 700
+    letter-spacing: 0
+    color: var(--ss-fg-shine)
+
+  article.card h3
+    font-size: 24px
+    line-height: 1.2
+
+  article.card p,
+  article.card ul.features li
+    font-size: 1rem
+    line-height: 1.4
+
+  // Dates: typed captions.
+  .post header span,
+  .experience .justify-between > span
+    font-family: #{$typed}
+    font-size: .92rem
+    white-space: nowrap
+    color: var(--ss-bright-black)
+
+  // Rows: a tracklist entry — heavy left rule in the row's era colour, the
+  // title in serif; hovering slides it along and glitches a hue.
+  .post:nth-child(5n + 1)
+    --skin-c: var(--skin-s1)
+  .post:nth-child(5n + 2)
+    --skin-c: var(--skin-s5)
+  .post:nth-child(5n + 3)
+    --skin-c: var(--skin-s2)
+  .post:nth-child(5n + 4)
+    --skin-c: var(--skin-s4)
+  .post:nth-child(5n)
+    --skin-c: var(--skin-s3)
+
+  .post
+    position: relative
+    background: color-mix(in srgb, var(--skin-coal) 88%, transparent)
+    border: 0
+    border-left: 6px solid var(--skin-c)
+    border-radius: 0
+    filter: none
+    padding: 12px 20px
+    transition: transform .2s #{$ease}, background-color .2s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      transform: translateX(6px)
+      background: color-mix(in srgb, var(--skin-c) 10%, var(--skin-coal))
+
+  .post h2
+    font-size: 1.2rem
+
+  .post:hover h2,
+  .post:focus-visible h2
+    color: var(--skin-c)
+    text-shadow: 2px 0 0 color-mix(in srgb, var(--skin-s2) 60%, transparent), -2px 0 0 color-mix(in srgb, var(--skin-s5) 50%, transparent)
+
+  .post header span
+    padding-left: 14px
+
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+    gap: 40px
+
+  article.card > section
+    min-width: 0
+
+  article.card .thumb
+    border: 0
+    border-radius: 0
+
+  // Buttons: the library's small black plates.
+  .ss-btn,
+  article.card a.btn
+    background: var(--ss-black)
+    color: var(--ss-bright-white)
+    border: 1px solid var(--ss-line)
+    border-radius: 3px
+    opacity: 1
+    padding: 6px 14px
+    font-family: #{$serif}
+    font-weight: 400
+    letter-spacing: .01em
+    transition: background-color .2s #{$ease}, color .2s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      background: var(--ss-accent)
+      color: var(--ss-black)
+      border-color: var(--ss-accent)
+
+  :focus-visible
+    outline: 2px solid var(--ss-accent)
+    outline-offset: 3px
+
+  // Home: the portrait sits on a mat like a library tile; the trip and game
+  // cards too.
+  .image
+    box-shadow: 0 0 0 8px var(--skin-s5)
+    margin: 8px
+
+  .video-card
+    box-shadow: 0 0 0 6px var(--skin-s2)
+    border-radius: 0
+
+    a.video-content
+      font-family: #{$caps}
+      text-transform: uppercase
+      letter-spacing: .14em
+      color: var(--ss-fg-shine)
+
+  .video-card + .video-card
+    box-shadow: 0 0 0 6px var(--skin-s4)
+
+  .video-card + .video-card + .video-card
+    box-shadow: 0 0 0 6px var(--skin-s3)
+
+  // Blog post: the title gets one ghost row (titles are long and wrap), the
+  // date is typed, section heads carry an era swatch.
+  .blog > h1
+    font-size: clamp(1.4rem, 4vw, 1.9rem)
+    font-family: #{$caps}
+    font-weight: 500
+    text-transform: uppercase
+    letter-spacing: .1em
+    line-height: 1.9
+    color: var(--skin-s1)
+    text-shadow: .25em -.92em 0 color-mix(in srgb, var(--skin-s2) 55%, transparent)
+
+  .blog > .info
+    font-family: #{$typed}
+    text-align: center
+    color: var(--ss-bright-black)
+
+  .blog h2
+    font-family: #{$caps}
+    font-weight: 600
+    text-transform: uppercase
+    letter-spacing: .08em
+    padding-left: 30px
+
+    &::before
+      content: ''
+      position: absolute
+      left: 0
+      top: .3em
+      width: 18px
+      height: 18px
+      background: var(--skin-c, var(--skin-s5))
+      box-shadow: inset 0 0 0 2px var(--ss-black), 0 0 0 2px var(--ss-bright-black)
+
+  .blog h2:nth-of-type(4n + 2)
+    --skin-c: var(--skin-s2)
+  .blog h2:nth-of-type(4n + 3)
+    --skin-c: var(--skin-s4)
+  .blog h2:nth-of-type(4n)
+    --skin-c: var(--skin-s1)
+
+  .blog p
+    letter-spacing: 0
+    line-height: 1.55
+
+  .blog blockquote
+    border-left: 3px solid var(--ss-fg)
+    padding-left: 16px
+
+  .blog hr
+    height: 12px
+    background: var(--ss-fg)
+    opacity: .7
+    -webkit-mask: #{$scribble} 0 0 / 100% 100% no-repeat
+    mask: #{$scribble} 0 0 / 100% 100% no-repeat
+
+  .blog .thanks
+    font-family: #{$typed}
+
+// ---- Motion: the spatter drifts slowly; the heading rows shudder out of
+// step once on load; entries rise in as they scroll into view.
+@keyframes skin-radio-drift
+  to
+    -webkit-mask-position: 0 900px, 0 0
+    mask-position: 0 900px, 0 0
+
+@keyframes skin-radio-rows
+  0%
+    text-shadow: 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent
+
+@keyframes skin-radio-rise
+  from
+    opacity: 0
+    translate: 0 18px
+  to
+    opacity: 1
+    translate: 0 0
+
+@media (prefers-reduced-motion: no-preference)
+  #{$skin} main::after
+    animation: skin-radio-drift 90s linear infinite
+
+  #{$page}
+    .ss-heading,
+    h1.font-boston,
+    h2.font-boston
+      animation: skin-radio-rows .9s steps(6, end) both
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-radio-rise linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 60%
