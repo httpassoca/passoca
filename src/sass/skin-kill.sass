@@ -1,0 +1,753 @@
+// "Kill" skin — the structural layer of the Kill theme (palette lives in
+// src/lib/kill-theme.ts). Ink black split in two by a single diagonal katana
+// cut that is drawn across the screen on arrival; bone-white wanted posters
+// for projects and career; dark blade panels with kunai ornaments for posts;
+// extended capitals for labels, a slab serif for names; arterial red for every
+// stroke that matters. Scoped to html[data-skin='kill']; colors come from the
+// --ss-* slots only (ornaments are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='kill']"
+$page: "html[data-skin='kill'] .skin-page:not([data-skin-plain])"
+
+$wide: "'Michroma', 'Eurostile', 'Arial Black', system-ui, sans-serif"
+$slab: "'Zilla Slab', 'Rockwell', Georgia, serif"
+$sans: "'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif"
+$cond: "'Barlow Condensed', 'Barlow', 'Arial Narrow', sans-serif"
+$snap: cubic-bezier(.7, 0, .2, 1)
+$ease: cubic-bezier(.2, .8, .2, 1)
+
+// Blade-cut plate: the top-right and bottom-left corners chopped off.
+@function blade($c: 10px)
+  @return polygon(0 0, calc(100% - #{$c}) 0, 100% #{$c}, 100% 100%, #{$c} 100%, 0 calc(100% - #{$c}))
+
+// Ornaments, drawn for this theme and used as masks.
+// The cut: a long tapered wound from the top-right corner to the bottom-left
+// one, with drops flung off it. Stretched to the viewport (aspect ignored).
+$cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='black'%3E%3Cpath d='M101 -1Q48 48.2 -1 101Q52 51.8 101 -1z'/%3E%3Cellipse cx='71' cy='26.6' rx='.55' ry='.5'/%3E%3Cellipse cx='74.2' cy='23.4' rx='.3' ry='.28'/%3E%3Cellipse cx='66.5' cy='29.6' rx='.22' ry='.2'/%3E%3Cellipse cx='60.2' cy='41.6' rx='.4' ry='.36'/%3E%3Cellipse cx='38' cy='66.4' rx='.7' ry='.6'/%3E%3Cellipse cx='34.1' cy='64.6' rx='.3' ry='.3'/%3E%3Cellipse cx='41.6' cy='60.8' rx='.2' ry='.2'/%3E%3Cellipse cx='22' cy='81.5' rx='.45' ry='.4'/%3E%3Cellipse cx='86' cy='16.2' rx='.35' ry='.3'/%3E%3Cellipse cx='49' cy='54.2' rx='.25' ry='.25'/%3E%3Cpath d='M58 40.6l4.5-3 .25.35z'/%3E%3Cpath d='M30 72.6l-4 2.6.2.3z'/%3E%3C/g%3E%3C/svg%3E")
+// The edge of the cut: a hairline of light along the middle of the wound.
+$edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M101 -1Q49.7 49.65 -1 101Q50.3 50.35 101 -1z' fill='black'/%3E%3C/svg%3E")
+// Splash: a burst of ink with satellites, for a corner of the backdrop.
+$splash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='black'%3E%3Cpath d='M104 52c8 18 6 30 20 26s24-22 30-10-18 18-10 28 34 2 30 16-28 4-30 16 16 30 4 34-14-22-26-14-4 36-18 32-6-26-18-30-30 20-36 8 18-22 10-32-38 0-34-14 28-6 30-18-22-26-10-34 24 12 32 2-6-30 10-34z'/%3E%3Ccircle cx='160' cy='40' r='6'/%3E%3Ccircle cx='38' cy='160' r='4'/%3E%3Ccircle cx='172' cy='150' r='3'/%3E%3Ccircle cx='30' cy='52' r='5'/%3E%3Ccircle cx='150' cy='186' r='2.5'/%3E%3Ccircle cx='118' cy='18' r='3'/%3E%3Ccircle cx='186' cy='96' r='2'/%3E%3Ccircle cx='12' cy='110' r='2.5'/%3E%3Cpath d='M150 60l26-20-22 26z'/%3E%3Cpath d='M58 150l-30 22 26-28z'/%3E%3C/g%3E%3C/svg%3E")
+// Mark: a hairline bracket with a diamond — under the chosen tab.
+$mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 8'%3E%3Cpath d='M0 4h26M38 4h26M0 2v4M64 2v4' stroke='black' stroke-width='1' fill='none'/%3E%3Cpath d='M32 .5l3.5 3.5-3.5 3.5-3.5-3.5z' fill='black'/%3E%3C/svg%3E")
+// Kunai: a throwing-blade diamond with a short tail, pointing right / left.
+$kunai-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cpath d='M28 5L16 .5 12 5l4 4.5z M0 4.3h12v1.4H0z' fill='black'/%3E%3C/svg%3E")
+$kunai-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 10'%3E%3Cpath d='M0 5l12-4.5 4 4.5-4 4.5z M16 4.3h12v1.4H16z' fill='black'/%3E%3C/svg%3E")
+// Tag: a pointed tab with a crosshair ring punched through, for dossiers.
+$tag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22'%3E%3Cpath fill-rule='evenodd' fill='black' d='M0 0h84l12 11-12 11H0z M78 11a6 6 0 1 0-12 0a6 6 0 1 0 12 0z M76 11a4 4 0 1 0-8 0a4 4 0 1 0 8 0z M71.5 3h1v5h-1z M71.5 14h1v5h-1z M64 10.5h5v1h-5z M75 10.5h5v1h-5z'/%3E%3C/svg%3E")
+
+#{$skin}
+  --skin-ink: var(--ss-bg)
+  --skin-coal: color-mix(in oklab, var(--ss-bg) 90%, var(--ss-bright-white))
+  // Deep red for slabs and for red text on paper (AA on the poster white).
+  --skin-blood: color-mix(in oklab, var(--ss-accent) 70%, var(--ss-black))
+  --skin-wound: color-mix(in oklab, var(--ss-accent) 62%, var(--ss-black))
+  --skin-paper: var(--ss-bright-white)
+  --skin-hair: color-mix(in oklab, var(--ss-accent) 40%, var(--ss-bg))
+
+  // Backdrop: the screen is split along the diagonal — ink above-left, a
+  // shade of charcoal below-right — and the cut runs exactly along the seam.
+  main
+    isolation: isolate
+    background-color: var(--skin-ink)
+    background-image: linear-gradient(to bottom right, transparent 50%, var(--skin-coal) 50%), radial-gradient(ellipse 70% 45% at 50% 110%, color-mix(in srgb, var(--ss-accent) 9%, transparent), transparent 70%)
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      inset: 0
+      z-index: -1
+      pointer-events: none
+
+    // The wound and its drops, plus a splash of ink-red in the far corner.
+    &::before
+      background: var(--skin-wound)
+      opacity: .62
+      -webkit-mask: #{$cut} 0 0 / 100% 100% no-repeat, #{$splash} right -90px bottom -110px / 420px 420px no-repeat, #{$splash} left -150px top -40px / 300px 300px no-repeat
+      mask: #{$cut} 0 0 / 100% 100% no-repeat, #{$splash} right -90px bottom -110px / 420px 420px no-repeat, #{$splash} left -150px top -40px / 300px 300px no-repeat
+
+      @media (max-width: 767px)
+        -webkit-mask: #{$cut} 0 0 / 100% 100% no-repeat, #{$splash} right -70px bottom 0 / 240px 240px no-repeat, #{$splash} left -110px top 10px / 180px 180px no-repeat
+        mask: #{$cut} 0 0 / 100% 100% no-repeat, #{$splash} right -70px bottom 0 / 240px 240px no-repeat, #{$splash} left -110px top 10px / 180px 180px no-repeat
+
+    // The edge: a hairline of light inside the wound.
+    &::after
+      background: var(--ss-fg-shine)
+      opacity: .3
+      -webkit-mask: #{$edge} 0 0 / 100% 100% no-repeat
+      mask: #{$edge} 0 0 / 100% 100% no-repeat
+
+  // A vertical motto in the right margin, like a poster's side column.
+  // (Not on the full-bleed routes that keep the palette only.)
+  @media (min-width: 1240px)
+    body:not(:has(.skin-page[data-skin-plain]))::after
+      content: 'NIGHT WORK — NO WITNESSES — CLEAN CUTS' / ''
+      position: fixed
+      top: 50%
+      right: 22px
+      translate: 0 -50%
+      z-index: 0
+      pointer-events: none
+      writing-mode: vertical-rl
+      white-space: nowrap
+      font-family: #{$wide}
+      font-size: 10px
+      letter-spacing: .42em
+      color: var(--ss-bright-black)
+      padding-top: 46px
+      background: linear-gradient(var(--ss-accent), var(--ss-accent)) center top / 2px 34px no-repeat
+
+  // ---- Topbar: ink bar on a red hairline; red extended capitals; the chosen
+  // tab turns white over a bracket-and-diamond rule. The logo takes a cut.
+  .ss-topbar
+    background: var(--ss-black)
+    border-bottom: 1px solid var(--skin-hair)
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ss-black) 80%, transparent)
+
+    .seg
+      border-color: transparent
+
+    .ws
+      gap: 6px
+      padding-inline: 12px
+
+    .ws .tab
+      position: relative
+      font-family: #{$wide}
+      font-size: 11px
+      letter-spacing: .16em
+      text-transform: uppercase
+      color: var(--ss-accent)
+      background: none
+      border: 0
+      padding-inline: 10px
+      transition: color .2s #{$ease}
+
+      &::after
+        content: ''
+        position: absolute
+        left: 50%
+        bottom: 3px
+        width: 60px
+        height: 7px
+        translate: -50% 0
+        background: var(--ss-fg-shine)
+        -webkit-mask: #{$mark} center / 100% 100% no-repeat
+        mask: #{$mark} center / 100% 100% no-repeat
+        clip-path: inset(0 50% 0 50%)
+        transition: clip-path .3s #{$snap}
+
+    // The tab digit is a real keyboard shortcut (1–4) — keep it as a quiet cap.
+    .ws .tab .n
+      font-family: #{$cond}
+      font-weight: 700
+      font-size: 12px
+      letter-spacing: 0
+      color: var(--ss-bright-black)
+      opacity: 1
+      margin-right: 6px
+
+    .ws .tab:hover
+      background: none
+      color: var(--ss-fg-shine)
+
+    .ws .tab.active
+      background: none
+      box-shadow: none
+      color: var(--ss-fg-shine)
+
+      &::after
+        clip-path: inset(0)
+
+    .ws .tab.active .n
+      color: var(--ss-accent)
+
+    .logo
+      position: relative
+      color: var(--ss-fg-shine)
+
+      // One red stroke through the mark.
+      &::after
+        content: ''
+        position: absolute
+        left: 50%
+        top: 50%
+        width: 3px
+        height: 150%
+        translate: -50% -50%
+        rotate: 34deg
+        background: linear-gradient(transparent, var(--ss-accent) 18%, var(--ss-accent) 70%, transparent)
+        clip-path: polygon(50% 0, 100% 30%, 60% 100%, 0 40%)
+
+  .ss-bottom-nav
+    background: var(--ss-black)
+    border-top: 1px solid var(--skin-hair)
+
+    .tab
+      position: relative
+      color: var(--ss-bright-black)
+
+    .tab .label
+      font-family: #{$wide}
+      font-size: 8.5px
+      letter-spacing: .1em
+      text-transform: uppercase
+
+    .tab.active
+      background: none
+      color: var(--ss-fg-shine)
+
+      &::before
+        content: ''
+        position: absolute
+        top: 0
+        left: 50%
+        width: 26px
+        height: 3px
+        translate: -50% 0
+        background: var(--ss-accent)
+        clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$wide}
+  --ss-font-subhead: #{$slab}
+  --ss-font-body: #{$sans}
+  --ss-font-alt: #{$cond}
+  --ss-fg-on-primary: var(--ss-bright-white)
+  --ss-shadow-1: 0 0 0 1px var(--skin-hair)
+  --ss-shadow-2: 0 18px 40px color-mix(in srgb, var(--ss-black) 85%, transparent)
+  --ss-ease: #{$snap}
+  font-family: var(--ss-font-body)
+  font-size: 1.04rem
+  line-height: 1.55
+  // Cut-in offsets and the long slashes must not widen the page.
+  overflow-x: clip
+
+  // Section headings: red extended capitals, widely spaced, with one thin
+  // diagonal stroke through the tail of the word.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston,
+  .blog h1
+    position: relative
+    width: fit-content
+    max-width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    font-style: normal
+    text-transform: uppercase
+    letter-spacing: .16em
+    line-height: 1.3
+    color: var(--ss-accent)
+    text-shadow: 0 0 .6em color-mix(in srgb, var(--ss-accent) 38%, transparent)
+    padding: .25em .6em .25em 0
+    margin-top: .6em
+    margin-bottom: .7em
+    overflow-wrap: anywhere
+
+    &::after
+      content: ''
+      position: absolute
+      right: 1.6em
+      top: -45%
+      width: 2px
+      height: 190%
+      rotate: 38deg
+      transform-origin: 50% 0
+      background: linear-gradient(transparent, var(--ss-accent) 22%, var(--ss-accent) 78%, transparent)
+      pointer-events: none
+
+  h2.font-boston,
+  .ss-heading
+    font-size: clamp(18px, 3.4vw, 26px)
+
+  // Page titles are the big white lettering the red stroke cuts through.
+  h1.font-boston,
+  .ss-heading:has(.cutout),
+  .blog h1
+    color: var(--ss-fg-shine)
+    text-shadow: none
+
+    &::after
+      width: 4px
+      background: linear-gradient(transparent, var(--ss-accent) 15%, var(--ss-accent) 70%, transparent)
+      clip-path: polygon(50% 0, 100% 35%, 50% 100%, 0 35%)
+
+  h1.font-boston
+    font-size: clamp(24px, 4.6vw, 42px)
+    letter-spacing: .1em
+
+  .ss-heading:has(.cutout)
+    font-size: clamp(26px, 5vw, 46px)
+
+  // dssoca's accent bar behind the heading text would fight the stroke.
+  .ss-heading .txt::before
+    display: none
+
+  // CutoutTitle's per-letter spans: each letter is cut in on arrival.
+  .cutout .w
+    white-space: nowrap
+
+  .cutout .l
+    display: inline-block
+
+  // Links: bright text over a red hairline; on hover a red stroke slashes
+  // through the word.
+  .ss-link,
+  .info a,
+  .experience a,
+  .blog p a
+    color: var(--ss-fg-shine)
+    text-decoration: none
+    border: 0
+    background: linear-gradient(var(--ss-accent), var(--ss-accent)) 0 100% / 100% 1px no-repeat, linear-gradient(162deg, transparent 46%, var(--ss-accent) 46% 54%, transparent 54%) 0 0 / 0% 100% no-repeat
+    transition: color .2s #{$ease}, background-size .25s #{$snap}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-accent)
+      background-size: 100% 1px, 100% 100%
+
+  // ---- Posters: projects and career entries are bone-white wanted posters
+  // in a black keyline, with ink-black type and red only for the strokes.
+  article.card,
+  .experience
+    --app-color-text: var(--ss-black)
+    --app-color-gray-text: color-mix(in oklab, var(--ss-black) 72%, var(--skin-paper))
+    --app-color-primary: var(--skin-blood)
+    --ss-fg: var(--ss-black)
+    --ss-fg-shine: var(--ss-black)
+    --ss-fg-muted: color-mix(in oklab, var(--ss-black) 72%, var(--skin-paper))
+    --ss-line: color-mix(in oklab, var(--ss-black) 30%, var(--skin-paper))
+    position: relative
+    isolation: isolate
+    color: var(--ss-black)
+    border: 0
+    border-radius: 0
+    filter: none
+    outline: 2px solid var(--ss-black)
+    outline-offset: -9px
+    // Paper: a few stains and a burned edge, all from the ink token.
+    background: radial-gradient(ellipse 40% 30% at 12% 18%, color-mix(in srgb, var(--ss-black) 7%, transparent), transparent 70%), radial-gradient(ellipse 30% 40% at 88% 80%, color-mix(in srgb, var(--ss-black) 8%, transparent), transparent 70%), radial-gradient(ellipse 18% 12% at 70% 12%, color-mix(in srgb, var(--ss-black) 5%, transparent), transparent 70%), var(--skin-paper)
+    box-shadow: inset 0 0 34px color-mix(in srgb, var(--ss-black) 24%, transparent), 0 20px 40px color-mix(in srgb, var(--ss-black) 70%, transparent)
+
+    // The hover stroke: one red slash corner to corner, drawn from the top
+    // right.
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      z-index: 2
+      pointer-events: none
+      background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--ss-accent) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px))
+      -webkit-mask: linear-gradient(90deg, transparent 2%, black 30%, black 70%, transparent 98%)
+      mask: linear-gradient(90deg, transparent 2%, black 30%, black 70%, transparent 98%)
+      clip-path: inset(0 0 0 100%)
+      opacity: .85
+      transition: clip-path .32s #{$snap}
+
+    &:hover::after
+      clip-path: inset(0)
+
+  // Projects: a "WANTED" masthead between two rules.
+  article.card
+    padding: 86px 34px 30px
+
+    &::before
+      content: 'WANTED' / ''
+      position: absolute
+      top: 20px
+      left: 22px
+      right: 22px
+      font-family: #{$slab}
+      font-weight: 700
+      font-size: 46px
+      line-height: 1
+      letter-spacing: .06em
+      text-align: center
+      color: var(--ss-black)
+      background: linear-gradient(var(--ss-black), var(--ss-black)) left center / calc(50% - 150px) 3px no-repeat, linear-gradient(var(--ss-black), var(--ss-black)) right center / calc(50% - 150px) 3px no-repeat
+
+  // The larger copy would otherwise push the poster past its column (a bare
+  // 1fr track grows to its content's min-content width).
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+
+  article.card > section
+    min-width: 0
+
+  article.card h3,
+  .experience h3
+    font-family: #{$slab}
+    font-weight: 700
+    text-transform: uppercase
+    letter-spacing: .02em
+    color: var(--ss-black)
+
+  article.card h3
+    font-size: 26px
+    line-height: 1.1
+
+  article.card p,
+  article.card ul.features li
+    font-size: 1rem
+    line-height: 1.42
+    opacity: 1
+
+  article.card ul.features
+    opacity: 1
+
+    li::marker
+      color: var(--skin-blood)
+
+  // The mugshot: black frame, ink-and-paper until you look closer.
+  article.card .thumb
+    border: 3px solid var(--ss-black)
+    background: var(--ss-black)
+
+    img
+      filter: grayscale(1) contrast(1.25)
+      transition: filter .3s #{$ease}
+
+  article.card:hover .thumb img
+    filter: none
+
+  // Career: a dossier — the red crosshair tag on the left edge, the mark in a
+  // black frame.
+  .experience
+    margin-top: 30px
+    padding: 40px 34px 28px
+
+    &::before
+      content: ''
+      position: absolute
+      top: 12px
+      left: -10px
+      width: 110px
+      height: 24px
+      background: var(--skin-blood)
+      -webkit-mask: #{$tag} left center / contain no-repeat
+      mask: #{$tag} left center / contain no-repeat
+
+  .experience > div:first-child
+    flex: none
+    display: grid
+    place-items: center
+    width: 66px
+    height: 66px
+    padding: 8px
+    background: var(--ss-black)
+    border: 3px solid var(--ss-black)
+    outline: 1px solid var(--ss-black)
+    outline-offset: 3px
+
+    img
+      width: 100%
+      height: 100%
+      object-fit: contain
+
+  .experience > .w-full
+    min-width: 0
+
+  .experience .justify-between
+    flex-wrap: wrap
+    column-gap: 16px
+
+  @media (max-width: 639px)
+    .experience
+      gap: 14px
+      padding: 44px 22px 22px
+
+    .experience > div:first-child
+      width: 50px
+      height: 50px
+      padding: 5px
+
+  .experience h3
+    font-size: 24px
+    line-height: 1.1
+
+  .experience a
+    width: fit-content
+    color: var(--skin-blood)
+    font-weight: 600
+    background: linear-gradient(var(--skin-blood), var(--skin-blood)) 0 100% / 100% 1px no-repeat
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-black)
+
+  // Dates: condensed red capitals, like a bounty line.
+  .experience .justify-between > span
+    font-family: #{$cond}
+    font-weight: 700
+    font-size: 1.05rem
+    letter-spacing: .08em
+    text-transform: uppercase
+    white-space: nowrap
+    color: var(--skin-blood)
+
+  .experience li
+    color: var(--ss-black)
+
+  .experience li .ss-link
+    color: var(--skin-blood)
+    background: linear-gradient(var(--skin-blood), var(--skin-blood)) 0 100% / 100% 1px no-repeat
+
+  // ---- Posts: dark blade panels in a red hairline, a kunai at each top
+  // corner; on hover a red stroke sweeps through the row.
+  .post
+    position: relative
+    isolation: isolate
+    background: linear-gradient(100deg, var(--ss-black), var(--skin-coal))
+    border: 1px solid var(--skin-hair)
+    border-radius: 0
+    filter: none
+    padding: 16px 30px 12px
+    transition: border-color .2s #{$ease}
+
+    &::before
+      content: ''
+      position: absolute
+      top: -5px
+      left: 10px
+      right: 10px
+      height: 10px
+      pointer-events: none
+      background: var(--ss-accent)
+      -webkit-mask: #{$kunai-r} left center / 28px 10px no-repeat, #{$kunai-l} right center / 28px 10px no-repeat
+      mask: #{$kunai-r} left center / 28px 10px no-repeat, #{$kunai-l} right center / 28px 10px no-repeat
+
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      pointer-events: none
+      background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--ss-accent) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px))
+      -webkit-mask: linear-gradient(90deg, transparent, black 20%, black 80%, transparent)
+      mask: linear-gradient(90deg, transparent, black 20%, black 80%, transparent)
+      clip-path: inset(0 0 0 100%)
+      transition: clip-path .3s #{$snap}
+
+    &:hover,
+    &:focus-visible
+      border-color: var(--ss-accent)
+
+      &::after
+        clip-path: inset(0)
+
+  .post h2
+    font-family: #{$slab}
+    font-weight: 600
+    font-size: 1.3rem
+    line-height: 1.2
+    letter-spacing: .01em
+    color: var(--ss-fg-shine)
+    transition: color .2s #{$ease}
+
+  .post:hover h2,
+  .post:focus-visible h2
+    color: var(--ss-accent)
+
+  .post header span
+    font-family: #{$cond}
+    font-weight: 700
+    font-size: 1rem
+    letter-spacing: .1em
+    text-transform: uppercase
+    white-space: nowrap
+    padding-left: 14px
+    color: var(--ss-accent)
+
+  .post .tags li
+    font-family: #{$cond}
+    font-size: .85rem
+    letter-spacing: .06em
+    color: var(--ss-fg-muted)
+
+  // Buttons: blade-cut plates. Black on the posters, red elsewhere.
+  .ss-btn,
+  article.card a.btn
+    background: var(--skin-blood)
+    color: var(--ss-bright-white)
+    border: 0
+    border-radius: 0
+    opacity: 1
+    padding: 9px 18px
+    clip-path: blade(9px)
+    font-family: #{$wide}
+    font-size: 10px
+    letter-spacing: .14em
+    text-transform: uppercase
+    transition: background-color .2s #{$ease}, color .2s #{$ease}
+
+    span
+      font-size: 10px
+
+    &:hover,
+    &:focus-visible
+      background: var(--ss-accent)
+      color: var(--ss-bright-white)
+      border: 0
+
+  article.card a.btn
+    background: var(--ss-black)
+
+    svg
+      filter: invert(1)
+
+    &:hover,
+    &:focus-visible
+      background: var(--skin-blood)
+
+  // ---- Home: the portrait is cut at two corners with a red stroke across
+  // the top one; media frames sit in red keylines and stay ink until hovered.
+  .image
+    clip-path: polygon(0 16%, 16% 0, 100% 0, 100% 84%, 84% 100%, 0 100%)
+
+    img
+      filter: grayscale(1) contrast(1.2)
+      transition: filter .3s #{$ease}
+
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      pointer-events: none
+      background: linear-gradient(to bottom right, transparent 14%, var(--ss-accent) 14% 17%, transparent 17%), linear-gradient(to bottom right, transparent 83%, var(--ss-accent) 83% 86%, transparent 86%)
+
+    &:hover img
+      filter: none
+
+  .video-card
+    position: relative
+    outline: 1px solid var(--skin-hair)
+    outline-offset: 5px
+    filter: grayscale(1) contrast(1.15)
+    transition: transform .35s #{$ease}, filter .35s #{$ease}, outline-color .2s #{$ease}
+
+    &:hover
+      filter: none
+      outline-color: var(--ss-accent)
+
+    a.video-content
+      color: var(--ss-fg-shine)
+      font-family: #{$wide}
+      font-size: 13px
+      letter-spacing: .14em
+      text-transform: uppercase
+      padding: 0 12px
+
+  // ---- Blog post: slab serif body heads, a red blade before each h2.
+  // The reading column is a solid sheet of ink so the cut passes behind it.
+  .blog
+    font-family: var(--ss-font-body)
+    background: var(--skin-ink)
+    padding: 8px clamp(4px, 3vw, 32px) 0
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--skin-hair) 60%, transparent), 0 0 60px 20px var(--skin-ink)
+
+    h1
+      margin-inline: auto
+      font-size: clamp(22px, 4vw, 34px)
+      letter-spacing: .08em
+      text-align: center
+
+    h2
+      font-family: #{$slab}
+      font-weight: 700
+      color: var(--ss-fg-shine)
+      padding-left: 22px
+
+      &::before
+        content: ''
+        position: absolute
+        left: 0
+        top: 50%
+        width: 14px
+        height: 6px
+        translate: 0 -50%
+        background: var(--ss-accent)
+        clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%)
+
+    > .info
+      font-family: #{$cond}
+      font-weight: 700
+      letter-spacing: .12em
+      text-transform: uppercase
+      text-align: center
+      color: var(--ss-accent)
+
+    blockquote
+      border-left: 3px solid var(--ss-accent)
+
+// ---- Motion -----------------------------------------------------------------
+// On arrival the cut is drawn across the screen from the top-right corner;
+// titles' letters are cut in one by one and then struck through; posters and
+// panels are revealed by a diagonal wipe as they scroll in. CSS-only.
+@keyframes skin-kill-draw
+  from
+    clip-path: polygon(100% 0, 100% 0, 100% 0)
+  to
+    clip-path: polygon(100% 0, -100% 0, 100% 200%)
+
+@keyframes skin-kill-stroke
+  from
+    scale: 1 0
+  to
+    scale: 1 1
+
+@keyframes skin-kill-letter
+  from
+    opacity: 0
+    translate: -.35em .25em
+    skew: -24deg 0
+    clip-path: inset(0 100% 0 0)
+  to
+    opacity: 1
+    translate: 0 0
+    skew: 0deg 0
+    clip-path: inset(-1em)
+
+@keyframes skin-kill-wipe
+  from
+    opacity: .2
+    clip-path: polygon(-10% -10%, -10% -10%, -10% -10%)
+  to
+    opacity: 1
+    clip-path: polygon(-10% -10%, 260% -10%, -10% 260%)
+
+@media (prefers-reduced-motion: no-preference)
+  #{$skin} main::before,
+  #{$skin} main::after
+    animation: skin-kill-draw .55s #{$snap} .15s both
+
+  #{$skin} main::after
+    animation-delay: .25s
+
+  #{$page}
+    .ss-heading::after,
+    h1.font-boston::after,
+    h2.font-boston::after,
+    .blog h1::after
+      animation: skin-kill-stroke .3s #{$snap} .45s both
+
+    .cutout .l
+      animation: skin-kill-letter .28s #{$snap} both
+      animation-delay: calc(var(--i) * 22ms)
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-kill-wipe linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 80%
