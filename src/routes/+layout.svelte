@@ -5,6 +5,7 @@
   import Header from "$lib/components/Header.svelte";
   import PageTransition from "$lib/components/PageTransition.svelte";
   import SearchPalette from "$lib/components/SearchPalette.svelte";
+  import HunterHud from "$lib/components/HunterHud.svelte";
   import { viewportWidth } from "$lib/stores/window.store";
   import { openSearch } from "$lib/stores/search.store";
   import { localizeHref } from "$lib/paraglide/runtime";
@@ -17,6 +18,7 @@
   import "../sass/skin-p.sass";
   import "../sass/skin-knight.sass";
   import "../sass/skin-33.sass";
+  import "../sass/skin-hunter.sass";
 
   // dssoca has no search builtin (DS icon set); register the glyph once
   registerIcon("search", '<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>');
@@ -87,6 +89,7 @@
       />
     {/if}
     <SearchPalette />
+    <HunterHud />
     <ShortcutsHelp title={m.shortcuts_title()} />
   </main>
 {:else}
