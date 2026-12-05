@@ -1,0 +1,815 @@
+// "League" skin — the structural layer of the League theme (palette lives in
+// src/lib/league-theme.ts). A fantasy-MOBA client: deep navy with a teal
+// arcane bloom and a faint hex lattice, bevelled gold frames with cut
+// corners that warm up and glow teal when you point at them, inscriptional
+// capitals over a dagger rule, a hanging profile banner with a ringed
+// portrait, a framed "play" search button. Two blade motifs are drawn for it
+// (never traced): crimson dagger slashes and a steel four-bladed throwing star
+// that turns slowly in the corner. Scoped to html[data-skin='league']; colors
+// come from the --ss-* slots only (ornaments are masks painted with them).
+//
+// Same two scopes as the other skins:
+//   $skin — site chrome (backdrop, topbar, bottom nav): applies everywhere.
+//   $page — page content; routes with data-skin-plain keep palette only.
+$skin: "html[data-skin='league']"
+$page: "html[data-skin='league'] .skin-page:not([data-skin-plain])"
+
+$display: "'Marcellus SC', 'Marcellus', 'Trajan Pro', Georgia, serif"
+$sans: "'Source Sans 3', 'Segoe UI', system-ui, sans-serif"
+$ease: cubic-bezier(.2, .7, .25, 1)
+$cut: 14px
+
+// Cut-corner silhouette: top-left and bottom-right chamfered.
+@function chamfer($c: $cut)
+  @return polygon(#{$c} 0, 100% 0, 100% calc(100% - #{$c}), calc(100% - #{$c}) 100%, 0 100%, 0 #{$c})
+
+// Bevelled gold frame without pseudo-elements: a transparent border shows a
+// gold gradient (border-box) under the navy face (padding-box), and two
+// corner wedges paint the diagonal edges the chamfer would otherwise lose.
+// Hover/active states only swap --frame-edge / --frame-face.
+@mixin frame($c: $cut)
+  --frame-edge: linear-gradient(180deg, var(--skin-gold), var(--skin-bronze))
+  --frame-face: var(--skin-panel)
+  border: 1px solid transparent
+  clip-path: chamfer($c)
+  background: linear-gradient(135deg, var(--skin-gold) 0 calc(50% + 1px), transparent 0) 0 0 / #{$c} #{$c} no-repeat border-box, linear-gradient(-45deg, var(--skin-bronze) 0 calc(50% + 1px), transparent 0) 100% 100% / #{$c} #{$c} no-repeat border-box, var(--frame-face) padding-box, var(--frame-edge) border-box
+
+// Ornaments, drawn for this theme and used as masks.
+// Throwing star: four hooked blades around a pierced hub.
+$star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' viewBox='0 0 100 100'%3E%3Cdefs%3E%3Cpath id='b' d='M40 41C37 27 41 13 53 1C50 15 55 27 61 39Z'/%3E%3C/defs%3E%3Cg fill='black'%3E%3Cuse xlink:href='%23b'/%3E%3Cuse xlink:href='%23b' transform='rotate(90 50 50)'/%3E%3Cuse xlink:href='%23b' transform='rotate(180 50 50)'/%3E%3Cuse xlink:href='%23b' transform='rotate(270 50 50)'/%3E%3Cpath fill-rule='evenodd' d='M32 50a18 18 0 1 0 36 0a18 18 0 1 0-36 0zM44 50a6 6 0 1 0 12 0a6 6 0 1 0-12 0z'/%3E%3C/g%3E%3C/svg%3E")
+// Dagger lying on its side, point to the right: pommel, grip, swept guard,
+// a spur on the spine and a long tapering blade.
+$dagger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20'%3E%3Cg fill='black'%3E%3Ccircle cx='3.5' cy='10' r='3'/%3E%3Cpath d='M6 8.2h14v3.6H6z'/%3E%3Cpath d='M19 1l6 2-2 7 2 7-6 2 1.5-9z'/%3E%3Cpath d='M25 7.2L98 8.4 120 10 98 11.6 25 12.8z'/%3E%3Cpath d='M31 7.4L38 2.5 41 7.6z'/%3E%3C/g%3E%3C/svg%3E")
+// Three tapered slashes, a blade's passing.
+$slashes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cg fill='black'%3E%3Cpath d='M20 330Q200 190 392 18Q196 206 20 330Z'/%3E%3Cpath d='M70 372Q240 236 398 92Q236 248 70 372Z'/%3E%3Cpath d='M150 396Q280 296 400 186Q276 304 150 396Z'/%3E%3C/g%3E%3C/svg%3E")
+// Hex lattice (outline), tiled.
+$hexes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v34M28 0v-34' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E")
+
+#{$skin}
+  --skin-gold: var(--ss-accent)
+  --skin-gold-hi: color-mix(in oklab, var(--ss-accent) 55%, var(--ss-bright-white))
+  --skin-bronze: color-mix(in oklab, var(--ss-accent) 42%, var(--ss-black))
+  --skin-navy: color-mix(in oklab, var(--ss-bg) 86%, var(--ss-blue))
+  --skin-panel: linear-gradient(172deg, color-mix(in oklab, var(--ss-bg) 90%, var(--ss-blue)) 0%, color-mix(in oklab, var(--ss-black) 94%, var(--ss-cyan)) 100%)
+  --skin-teal: var(--ss-cyan)
+  --skin-teal-glow: color-mix(in srgb, var(--ss-cyan) 45%, transparent)
+  --skin-crimson: var(--ss-red)
+  --skin-steel: color-mix(in oklab, var(--ss-white) 70%, var(--ss-blue))
+
+  // Short pages: the canvas below main stays navy too.
+  body
+    background-color: var(--ss-black)
+
+  main
+    isolation: isolate
+    background-color: var(--ss-black)
+    // Arcane bloom low right, a colder wash high left.
+    background-image: radial-gradient(ellipse 60% 50% at 92% 96%, color-mix(in srgb, var(--ss-cyan) 16%, transparent), transparent 70%), radial-gradient(ellipse 55% 45% at 8% 0%, color-mix(in srgb, var(--ss-blue) 14%, transparent), transparent 70%), linear-gradient(180deg, var(--ss-black), var(--ss-bg) 40%, var(--ss-black))
+    background-attachment: fixed
+
+    &::before,
+    &::after
+      content: ''
+      position: fixed
+      z-index: -1
+      pointer-events: none
+
+    // One layer, two motifs: crimson slashes top right (add) over a gold hex
+    // lattice that only survives toward the lower left (intersect).
+    &::before
+      inset: 0
+      background: linear-gradient(225deg, color-mix(in srgb, var(--ss-red) 70%, transparent) 0%, color-mix(in srgb, var(--ss-red) 45%, transparent) 26%, color-mix(in srgb, var(--ss-accent) 9%, transparent) 40%, color-mix(in srgb, var(--ss-accent) 11%, transparent) 100%)
+      -webkit-mask: #{$slashes} right -40px top 40px / min(46vw, 520px) no-repeat, #{$hexes} 0 0 / 28px 50px, radial-gradient(ellipse 70% 60% at 0% 100%, black 0%, transparent 75%)
+      -webkit-mask-composite: source-over, source-in
+      mask: #{$slashes} right -40px top 40px / min(46vw, 520px) no-repeat, #{$hexes} 0 0 / 28px 50px, radial-gradient(ellipse 70% 60% at 0% 100%, black 0%, transparent 75%)
+      mask-composite: add, intersect
+
+    // The throwing star, half off the lower-left edge, turning slowly.
+    &::after
+      left: -120px
+      bottom: -120px
+      width: 420px
+      height: 420px
+      background: linear-gradient(160deg, var(--skin-steel), color-mix(in oklab, var(--ss-red) 60%, var(--ss-black)))
+      opacity: .16
+      -webkit-mask: #{$star} center / contain no-repeat
+      mask: #{$star} center / contain no-repeat
+
+  @media (prefers-reduced-motion: no-preference)
+    main::after
+      animation: skin-league-spin 90s linear infinite
+
+  // ---- Topbar: the client's top strip ---------------------------------------
+  // Gold thread on top, bronze hairline below; capital tabs, the chosen one
+  // lit from above with a notch hanging off the top edge.
+  .ss-topbar
+    background: linear-gradient(180deg, var(--ss-black), color-mix(in oklab, var(--ss-black) 80%, var(--ss-blue)))
+    border-top: 2px solid var(--skin-bronze)
+    border-bottom: 1px solid transparent
+    border-image: linear-gradient(90deg, var(--skin-bronze), var(--skin-gold) 30%, var(--skin-gold) 70%, var(--skin-bronze)) 1
+
+    .seg
+      border-color: transparent
+
+    a.logo
+      box-sizing: content-box
+      width: 24px
+      height: 24px
+      padding: 6px
+      border-radius: 50%
+      color: var(--skin-gold)
+      background: radial-gradient(circle, var(--skin-navy) 60%, var(--ss-black))
+      box-shadow: 0 0 0 2px var(--skin-bronze), 0 0 0 3px var(--skin-gold), 0 0 14px var(--skin-teal-glow)
+
+    .ws
+      gap: 2px
+      padding-inline: 12px
+      align-items: stretch
+
+    .ws .tab
+      position: relative
+      font-family: #{$display}
+      font-size: 14px
+      letter-spacing: .12em
+      text-transform: uppercase
+      color: var(--ss-fg)
+      background: none
+      border: 0
+      height: auto
+      padding: 8px 18px
+      transition: color .2s #{$ease}, background .2s #{$ease}
+
+      // The notch: a small gold chevron hanging off the top edge.
+      &::before
+        content: ''
+        position: absolute
+        top: -2px
+        left: 50%
+        width: 16px
+        height: 8px
+        translate: -50% -100%
+        background: var(--skin-gold)
+        clip-path: polygon(0 0, 100% 0, 50% 100%)
+        opacity: 0
+        transition: translate .25s #{$ease}, opacity .25s #{$ease}
+
+    // Tab digit (a real 1–4 shortcut) as a tiny gold-rimmed rhombus.
+    .ws .tab .n
+      display: inline-grid
+      place-items: center
+      width: 16px
+      height: 16px
+      margin-right: 9px
+      font-family: #{$sans}
+      font-size: 10px
+      font-weight: 700
+      letter-spacing: 0
+      color: var(--skin-gold)
+      opacity: 1
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%)
+      background: radial-gradient(circle, var(--ss-black) 52%, var(--skin-bronze) 54%)
+
+    .ws .tab:hover
+      color: var(--ss-fg-shine)
+      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ss-accent) 8%, transparent))
+
+    .ws .tab.active
+      color: var(--ss-fg-shine)
+      background: linear-gradient(180deg, color-mix(in srgb, var(--ss-fg-shine) 9%, transparent), transparent 85%)
+      box-shadow: none
+
+      &::before
+        opacity: 1
+        translate: -50% 0
+
+    .ws .tab.active .n
+      color: var(--ss-black)
+      background: var(--skin-gold)
+
+    // Search sits in a teal-rimmed arrow plate, the client's big call to act.
+    .search-button
+      position: relative
+      isolation: isolate
+      padding: 5px 22px 5px 12px
+      color: var(--ss-fg-shine)
+      background: var(--skin-teal)
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)
+      transition: filter .2s #{$ease}
+
+      &::before
+        content: ''
+        position: absolute
+        inset: 1.5px
+        z-index: -1
+        background: linear-gradient(180deg, var(--skin-navy), var(--ss-black))
+        clip-path: polygon(0 0, calc(100% - 11.5px) 0, 100% 50%, calc(100% - 11.5px) 100%, 0 100%)
+
+      &:hover,
+      &:focus-visible
+        filter: drop-shadow(0 0 6px var(--skin-teal-glow))
+
+      // Phones search from the bottom nav; keep the plate to its glyph.
+      @media (max-width: 767px)
+        padding-inline: 8px 18px
+
+        .ss-kbd
+          display: none
+
+  .ss-bottom-nav
+    background: linear-gradient(180deg, color-mix(in oklab, var(--ss-black) 80%, var(--ss-blue)), var(--ss-black))
+    border-top: 1px solid transparent
+    border-image: linear-gradient(90deg, var(--skin-bronze), var(--skin-gold) 30%, var(--skin-gold) 70%, var(--skin-bronze)) 1
+
+    .tab
+      color: var(--ss-fg)
+      border-top-color: transparent
+
+    .tab .label
+      font-family: #{$display}
+      letter-spacing: .1em
+      text-transform: uppercase
+
+    .tab.active
+      color: var(--ss-fg-shine)
+      border-top-color: var(--skin-gold)
+      background: linear-gradient(180deg, color-mix(in srgb, var(--ss-cyan) 16%, transparent), transparent)
+
+// ---- Page content ----------------------------------------------------------
+#{$page}
+  --ss-font-display: #{$display}
+  --ss-font-subhead: #{$display}
+  --ss-font-body: #{$sans}
+  --ss-font-alt: #{$sans}
+  --ss-fg-on-primary: var(--ss-black)
+  --ss-shadow-1: 0 0 0 1px var(--skin-bronze)
+  --ss-shadow-2: 0 14px 34px color-mix(in srgb, var(--ss-black) 80%, transparent)
+  --ss-ease: #{$ease}
+  font-family: var(--ss-font-body)
+  line-height: 1.5
+
+  // Headings: gold capitals behind a ringed throwing-star emblem, over a
+  // dagger whose blade runs out into a fading gold rule.
+  .ss-heading,
+  h1.font-boston,
+  h2.font-boston
+    position: relative
+    width: fit-content
+    max-width: 100%
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    text-transform: uppercase
+    letter-spacing: .08em
+    line-height: 1.12
+    color: var(--ss-fg-shine)
+    text-shadow: 0 2px 0 var(--ss-black), 0 0 22px color-mix(in srgb, var(--ss-accent) 30%, transparent)
+    padding: .25em 2em 22px 1.35em
+    margin-top: .7em
+    margin-bottom: .7em
+
+    // Emblem: a star inside a gold ring, left of the first letter.
+    &::before
+      content: ''
+      position: absolute
+      left: 0
+      top: .36em
+      width: .9em
+      height: .9em
+      border-radius: 50%
+      background: var(--skin-gold)
+      -webkit-mask: #{$star} center / 62% no-repeat, radial-gradient(circle, transparent 0 62%, black 64% 72%, transparent 74%)
+      -webkit-mask-composite: source-over
+      mask: #{$star} center / 62% no-repeat, radial-gradient(circle, transparent 0 62%, black 64% 72%, transparent 74%)
+      mask-composite: add
+
+    // Dagger + rule.
+    &::after
+      content: ''
+      position: absolute
+      left: 0
+      right: 0
+      bottom: 0
+      height: 14px
+      pointer-events: none
+      background: linear-gradient(90deg, var(--skin-gold-hi), var(--skin-gold) 35%, transparent)
+      -webkit-mask: #{$dagger} 0 50% / 84px 14px no-repeat, linear-gradient(black, black) 84px 50% / 100% 1px no-repeat
+      mask: #{$dagger} 0 50% / 84px 14px no-repeat, linear-gradient(black, black) 84px 50% / 100% 1px no-repeat
+
+  // The home title is a little larger than dssoca's; keep the emblem in step.
+  h1.font-boston
+    letter-spacing: .06em
+
+  // dssoca's accent bar behind the heading text would fight the ornament.
+  .ss-heading .txt::before
+    display: none
+
+  // Links: arcane teal, a hairline under, gold when chosen.
+  .ss-link,
+  .info a,
+  .experience a
+    color: var(--ss-bright-cyan)
+    text-decoration: none
+    border: 0
+    border-bottom: 1px solid color-mix(in srgb, var(--ss-cyan) 50%, transparent)
+    transition: color .2s #{$ease}, border-color .2s #{$ease}
+
+    &:hover,
+    &:focus-visible
+      color: var(--ss-fg-shine)
+      border-bottom-color: var(--skin-gold)
+
+  a:focus-visible,
+  button:focus-visible
+    outline: 2px solid var(--skin-teal)
+    outline-offset: 3px
+
+  // ---- Panels: bevelled gold frames with cut corners ------------------------
+  article.card,
+  .experience,
+  .post
+    @include frame
+    position: relative
+    isolation: isolate
+    filter: none
+    transition: box-shadow .3s #{$ease}
+
+    // A blade's glint crosses the panel when you point at it.
+    &::after
+      content: ''
+      position: absolute
+      inset: 0
+      z-index: 1
+      pointer-events: none
+      background: linear-gradient(112deg, transparent 40%, color-mix(in srgb, var(--ss-red) 22%, transparent) 47%, color-mix(in srgb, var(--ss-fg-shine) 30%, transparent) 50%, transparent 54%) 140% 0 / 300% 100% no-repeat
+      transition: background-position .7s #{$ease}
+
+    &:hover
+      --frame-edge: linear-gradient(180deg, var(--skin-gold-hi), var(--skin-gold))
+      box-shadow: inset 0 -26px 34px -24px var(--skin-teal-glow)
+
+      &::after
+        background-position: -40% 0
+
+  article.card
+    padding: 0 0 22px
+
+  .experience
+    margin-top: 22px
+    padding: 24px 28px 22px
+
+  .experience a
+    width: fit-content
+
+  .experience > .w-full
+    min-width: 0
+
+  // Phones: the medallion stacks over the entry, the dates drop under the name.
+  @media (max-width: 600px)
+    .experience
+      flex-direction: column
+      gap: 14px
+      padding: 20px 18px 18px
+
+    .experience .justify-between
+      flex-wrap: wrap
+      gap: 4px 0
+
+    .experience .justify-between > span
+      padding-left: 0
+
+    .my-6:has(> .experience)::before
+      left: 50px
+
+  // Career: a gold rail threads the entries, a rhombus at each.
+  .my-6:has(> .experience)
+    position: relative
+
+    &::before
+      content: ''
+      position: absolute
+      top: 30px
+      bottom: 30px
+      left: 60px
+      width: 1px
+      background: linear-gradient(180deg, var(--skin-gold), var(--skin-bronze) 50%, var(--skin-gold))
+      z-index: -1
+
+  // Entry icon in a ringed portrait frame, like a champion medallion.
+  .experience > div:first-child
+    flex: none
+    display: grid
+    place-items: center
+    width: 50px
+    height: 50px
+    padding: 6px
+    box-sizing: content-box
+    border-radius: 50%
+    background: radial-gradient(circle, var(--skin-navy) 55%, var(--ss-black))
+    box-shadow: 0 0 0 1px var(--skin-bronze), 0 0 0 3px var(--ss-black), 0 0 0 4px var(--skin-gold)
+
+    img,
+    svg
+      max-width: 100%
+      max-height: 100%
+
+  .experience h3,
+  article.card h3,
+  .post h2
+    font-family: var(--ss-font-display)
+    font-weight: 400
+    letter-spacing: .07em
+    text-transform: uppercase
+    color: var(--ss-fg-shine)
+
+  .experience h3
+    font-size: 1.2rem
+
+  .experience .justify-between > span
+    font-family: var(--ss-font-display)
+    font-size: .95rem
+    letter-spacing: .06em
+    white-space: nowrap
+    padding-left: 14px
+    color: var(--skin-gold)
+
+  // Bullets: a small gold rhombus.
+  .experience li::before
+    width: 6px
+    height: 6px
+    top: .62em
+    left: -15px
+    border: 0
+    background: var(--skin-gold)
+    rotate: 45deg
+    transform: none
+
+  .experience li b
+    color: var(--skin-gold)
+    font-weight: 600
+
+  // ---- Projects: champion-card grid ----------------------------------------
+  // Two framed cards a row: art on top, a medallion sits on the seam, the name
+  // centered under it in capitals.
+  .projects-grid
+    grid-template-columns: minmax(0, 1fr)
+    gap: 34px 24px
+
+    @media (min-width: 900px)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+
+  article.card
+    flex-direction: column
+    gap: 0
+
+  article.card .thumb
+    border: 0
+    border-bottom: 1px solid var(--skin-gold)
+    aspect-ratio: 16 / 9
+
+  article.card > section
+    position: relative
+    min-width: 0
+    flex: 1
+    padding: 38px 26px 0
+
+    // Medallion: a navy disc in a gold ring, sitting on the seam…
+    &::before
+      content: ''
+      position: absolute
+      top: 0
+      left: 50%
+      width: 46px
+      height: 46px
+      translate: -50% -50%
+      border-radius: 50%
+      background: radial-gradient(circle, var(--skin-navy) 60%, var(--ss-black) 61% 70%, var(--skin-gold) 71% 78%, var(--skin-bronze) 79%)
+      z-index: 1
+
+    // …carrying the throwing star (or, on every other card, a dagger).
+    &::after
+      content: ''
+      position: absolute
+      top: 0
+      left: 50%
+      width: 24px
+      height: 24px
+      translate: -50% -50%
+      background: var(--skin-gold)
+      -webkit-mask: #{$star} center / contain no-repeat
+      mask: #{$star} center / contain no-repeat
+      z-index: 2
+
+  article.card:nth-child(even) > section::after
+    width: 28px
+    rotate: -45deg
+    -webkit-mask: #{$dagger} center / contain no-repeat
+    mask: #{$dagger} center / contain no-repeat
+
+  article.card h3
+    text-align: center
+    font-size: 1.3rem
+    line-height: 1.2
+
+  article.card header p
+    font-size: .82rem
+    line-height: 1.45
+    opacity: 1
+    color: var(--ss-fg)
+    margin-top: 10px
+
+  article.card ul.features
+    list-style: none
+    padding-left: 16px
+    gap: 5px
+
+    li
+      position: relative
+      font-size: .78rem
+      line-height: 1.4
+
+      &::before
+        content: ''
+        position: absolute
+        left: -15px
+        top: .55em
+        width: 5px
+        height: 5px
+        background: var(--skin-teal)
+        rotate: 45deg
+
+  article.card footer.links
+    justify-content: center
+    margin-top: 20px
+
+  // Buttons: a navy plate in a gold bevel; teal fire on hover.
+  .ss-btn,
+  article.card a.btn
+    @include frame(9px)
+    --frame-face: linear-gradient(180deg, var(--skin-navy), var(--ss-black))
+    opacity: 1
+    padding: 8px 20px
+    color: var(--ss-fg-shine)
+    font-family: var(--ss-font-display)
+    letter-spacing: .1em
+    text-transform: uppercase
+    transition: box-shadow .2s #{$ease}
+
+    span
+      font-size: 13px
+
+    &:hover,
+    &:focus-visible
+      --frame-edge: linear-gradient(180deg, var(--ss-bright-cyan), var(--skin-teal))
+      box-shadow: inset 0 0 16px var(--skin-teal-glow)
+      color: var(--ss-fg-shine)
+
+  // Skills: item slots — a square in a bronze rim that lights gold.
+  .grid-icons a
+    gap: 12px
+    padding: 4px 14px 4px 4px
+    width: 100%
+    border: 1px solid transparent
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ss-accent) 8%, transparent), transparent) padding-box
+    transition: border-color .2s #{$ease}, background .2s #{$ease}
+
+    > :first-child
+      flex: none
+      box-sizing: content-box
+      padding: 7px
+      background: var(--ss-black)
+      box-shadow: inset 0 0 0 1px var(--skin-bronze)
+
+    &:hover
+      border-color: var(--skin-bronze)
+      background: linear-gradient(90deg, color-mix(in srgb, var(--ss-cyan) 12%, transparent), transparent) padding-box
+
+  // ---- Blog: rows like a match history --------------------------------------
+  // The year separators are bare text in the list — set them as gold caps.
+  .flex-col:has(> .post)
+    font-family: var(--ss-font-display)
+    font-size: 1.25rem
+    letter-spacing: .16em
+    color: var(--skin-gold)
+    gap: 14px
+
+  .post
+    @include frame(12px)
+    --frame-face: linear-gradient(90deg, color-mix(in oklab, var(--ss-bg) 85%, var(--ss-red)) 0, var(--skin-navy) 26%, var(--ss-black))
+    padding: 10px 22px 10px 26px
+    letter-spacing: 0
+
+    // Crimson blade edge down the left, longer when chosen.
+    &::before
+      content: ''
+      position: absolute
+      left: 0
+      top: 12px
+      bottom: 0
+      width: 3px
+      background: linear-gradient(180deg, var(--ss-bright-red), var(--skin-crimson))
+      transition: width .25s #{$ease}
+
+    &:hover::before
+      width: 6px
+
+    h2
+      font-size: clamp(.9rem, 2.4vw, 1.12rem)
+
+    header span
+      font-family: var(--ss-font-display)
+      font-size: .95rem
+      letter-spacing: .06em
+      white-space: nowrap
+      padding-left: 14px
+      color: var(--skin-gold)
+
+    .tags li
+      font-family: var(--ss-font-body)
+      font-size: .78rem
+      letter-spacing: .04em
+      color: var(--ss-bright-cyan)
+
+  .post:hover h2
+    color: var(--ss-fg-shine)
+
+  // ---- Home ----------------------------------------------------------------
+  // The portrait column becomes a hanging profile banner: gold-rimmed, V-cut
+  // at the foot, the portrait ringed with a turning arc of teal.
+  div:has(> .image)
+    position: relative
+    isolation: isolate
+    display: flex
+    flex-direction: column
+    align-items: center
+    padding: 30px 30px 64px
+    background: linear-gradient(180deg, var(--skin-gold-hi), var(--skin-gold) 30%, var(--skin-bronze))
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), 50% 100%, 0 calc(100% - 40px))
+
+    // The banner's cloth, inset so the gold reads as its rim.
+    &::after
+      content: ''
+      position: absolute
+      inset: 2px
+      z-index: -1
+      background: linear-gradient(180deg, color-mix(in oklab, var(--ss-black) 70%, var(--ss-blue)), var(--ss-black) 70%), var(--ss-black)
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 39px), 50% calc(100% - 1px), 0 calc(100% - 39px))
+
+    // The arc: a ring of teal that fades round its circumference.
+    &::before
+      content: ''
+      position: absolute
+      top: 16px
+      left: 50%
+      width: 228px
+      height: 228px
+      margin-left: -114px
+      border-radius: 50%
+      background: conic-gradient(from 0deg, transparent 0 8%, var(--ss-bright-cyan) 55%, var(--skin-teal) 70%, transparent 71% 100%)
+      -webkit-mask: radial-gradient(circle closest-side, transparent 0 calc(100% - 6px), black calc(100% - 5px) calc(100% - 1px), transparent 100%)
+      mask: radial-gradient(circle closest-side, transparent 0 calc(100% - 6px), black calc(100% - 5px) calc(100% - 1px), transparent 100%)
+      filter: drop-shadow(0 0 6px var(--skin-teal-glow))
+
+  .image
+    border-radius: 50%
+    box-shadow: 0 0 0 3px var(--ss-black), 0 0 0 5px var(--skin-gold), 0 0 0 7px var(--skin-bronze)
+
+  // Socials as small gold-rimmed round sockets.
+  div:has(> .image) > .flex
+    margin-top: 26px
+    gap: 10px
+
+    a
+      display: grid
+      place-items: center
+      width: 38px
+      height: 38px
+      border-radius: 50%
+      background: var(--skin-navy)
+      box-shadow: inset 0 0 0 1px var(--skin-bronze)
+      transition: box-shadow .2s #{$ease}
+
+      &:hover,
+      &:focus-visible
+        box-shadow: inset 0 0 0 1px var(--skin-gold), 0 0 12px var(--skin-teal-glow)
+
+  // Bio text beside the banner.
+  .info.text-base
+    padding-top: 8px
+
+  // Book covers: item icons in a bronze slot.
+  a > img.h-32
+    box-shadow: 0 0 0 1px var(--skin-bronze), 0 0 0 3px var(--ss-black), 0 0 0 4px color-mix(in srgb, var(--ss-accent) 40%, transparent)
+    transition: box-shadow .2s #{$ease}
+
+  a:hover > img.h-32
+    box-shadow: 0 0 0 1px var(--skin-gold), 0 0 0 3px var(--ss-black), 0 0 0 4px var(--skin-gold), 0 0 18px var(--skin-teal-glow)
+
+  .flex-wrap:has(img.h-32)
+    gap: 10px
+    padding: 6px
+
+  // Trips/games: art in a cut-corner gold frame.
+  .video-card
+    position: relative
+    clip-path: chamfer(18px)
+    box-shadow: inset 0 0 0 1px var(--skin-gold), inset 0 -60px 50px -40px color-mix(in srgb, var(--ss-black) 80%, transparent)
+
+    &::before
+      content: ''
+      position: absolute
+      inset: 0
+      pointer-events: none
+      background: linear-gradient(135deg, var(--skin-gold) 0 calc(50% + 1px), transparent 0) 0 0 / 18px 18px no-repeat, linear-gradient(-45deg, var(--skin-gold) 0 calc(50% + 1px), transparent 0) 100% 100% / 18px 18px no-repeat
+
+    &:hover
+      box-shadow: inset 0 0 0 1px var(--skin-gold-hi), inset 0 0 40px var(--skin-teal-glow)
+
+    a.video-content
+      position: relative
+      color: var(--ss-fg-shine)
+      font-family: var(--ss-font-display)
+      font-size: 1.15rem
+      letter-spacing: .1em
+      text-transform: uppercase
+
+  // ---- Blog post -----------------------------------------------------------
+  .blog
+    h1,
+    h2
+      font-family: var(--ss-font-display)
+      font-weight: 400
+      letter-spacing: .06em
+      color: var(--ss-fg-shine)
+
+    h1
+      text-transform: uppercase
+      padding-bottom: 22px
+      color: var(--skin-gold-hi)
+
+      &::after
+        content: ''
+        position: absolute
+        left: 50%
+        bottom: 0
+        width: min(100%, 360px)
+        height: 14px
+        translate: -50% 0
+        background: var(--skin-gold)
+        -webkit-mask: linear-gradient(90deg, transparent, black 20% 80%, transparent) 0 50% / 100% 1px no-repeat, #{$star} 50% 50% / 14px 14px no-repeat
+        mask: linear-gradient(90deg, transparent, black 20% 80%, transparent) 0 50% / 100% 1px no-repeat, #{$star} 50% 50% / 14px 14px no-repeat
+
+    h2
+      padding-left: 18px
+      color: var(--skin-gold)
+
+      &::before
+        content: ''
+        position: absolute
+        left: 0
+        top: .55em
+        width: 8px
+        height: 8px
+        background: var(--skin-crimson)
+        rotate: 45deg
+
+    p
+      letter-spacing: 0
+      line-height: 1.6
+
+    blockquote
+      border-left: 2px solid var(--skin-teal)
+      padding-left: 14px
+      background: linear-gradient(90deg, color-mix(in srgb, var(--ss-cyan) 8%, transparent), transparent)
+
+    hr
+      height: 1px
+      background: linear-gradient(90deg, transparent, var(--skin-gold), transparent)
+
+// ---- Motion ---------------------------------------------------------------
+@keyframes skin-league-spin
+  to
+    rotate: 360deg
+
+// Panels cut in from the left as they scroll into view. Scroll-driven and
+// CSS-only; browsers without view timelines just show them.
+@keyframes skin-league-dash
+  from
+    opacity: 0
+    translate: -28px 0
+  to
+    opacity: 1
+    translate: 0 0
+
+@media (prefers-reduced-motion: no-preference)
+  #{$page} div:has(> .image)::before
+    animation: skin-league-spin 6s linear infinite
+
+@supports (animation-timeline: view())
+  @media (prefers-reduced-motion: no-preference)
+    #{$page}
+      article.card,
+      .post,
+      .experience,
+      .video-card
+        animation: skin-league-dash linear both
+        animation-timeline: view()
+        animation-range: entry 0% entry 60%
