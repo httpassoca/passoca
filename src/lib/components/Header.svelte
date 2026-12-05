@@ -234,7 +234,7 @@
   cursor: pointer
 
 // Number of site themes (SITE_THEMES.length) — the trailing rows that shimmer.
-$special: 5
+$special: 11
 
 .theme-menu
   display: contents
