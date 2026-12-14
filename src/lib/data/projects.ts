@@ -26,6 +26,23 @@ export const projects: Project[] = [
     websiteUrl: "https://dssoca.passoca.dev",
   },
   {
+    name: "guessoca",
+    description:
+      "Online \"Who am I?\" for 2 to 8 friends on a voice call, played on a neon rooftop at night. Everyone writes someone else's post-it and sees every forehead but their own.",
+    features: [
+      "Realtime rooms with a 4-letter code, no sign-up",
+      "On your turn, ask yes/no questions out loud; \"Got it!\" opens a 15-second vote",
+      "Walk, jump, stand on heads and shove friends off the roof between turns",
+      "30 pixel-art characters, plus optional chatty bots that crash the party",
+      "Moderator tools: turn timer, player limit, pass, pause, reorder, kick",
+      "Keyboard-first desktop game in Portuguese and English",
+    ],
+    imageSrc: "/imgs/projects/guessoca.png",
+    imageAlt: "guessoca landing page: create a room, how it works, and the character picker",
+    githubUrl: "https://github.com/httpassoca/guessoca",
+    websiteUrl: "https://guess.passoca.dev",
+  },
+  {
     name: "Bloodborne Sudoku",
     description:
       "A Bloodborne-themed Sudoku with a custom UI and game feel — built to be playable and polished on mobile. AI btw.",
