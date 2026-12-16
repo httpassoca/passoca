@@ -8,7 +8,7 @@ import type { TierItem, TierName, TierlistState } from "./types";
 
 /** Fewer shared films than this and a person's average is too noisy to rank. */
 export const MIN_SHARED = 3;
-/** How many off-grid films each panel lists. */
+/** How many off-grid films each person's tooltip lists. */
 export const TOP_FILMS = 3;
 
 export interface FilmDivergence {
@@ -80,13 +80,4 @@ export function divergences(state: TierlistState): UserDivergence[] {
   }
 
   return result.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-}
-
-/** The two ends of the scale, among people with enough shared films. */
-export function divergenceExtremes(
-  state: TierlistState
-): { offGrid: UserDivergence; average: UserDivergence } | null {
-  const ranked = divergences(state).filter((d) => d.shared >= MIN_SHARED);
-  if (ranked.length < 2) return null;
-  return { offGrid: ranked[0], average: ranked[ranked.length - 1] };
 }
