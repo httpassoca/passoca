@@ -28,6 +28,7 @@
     DEFAULT_TIERLIST,
     NAME_KEY,
     PW_KEY,
+    getNameKey,
     type CommentsByMedia,
     type RouletteClient,
     type WheelState,
@@ -93,6 +94,22 @@
     editingName = false;
     localStorage.setItem(NAME_KEY, clean);
     client?.identify(name, colorForName(name), draftPassword || undefined);
+  }
+
+  // The name's key proves it is ours; pasting it into the join form's key
+  // field on another device lets the same name join there.
+  async function copyKey() {
+    const key = getNameKey(name);
+    if (!key) {
+      toast.error(m.roulette_key_missing());
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(key);
+      toast.success(m.roulette_key_copied());
+    } catch {
+      toast.error(m.roulette_key_missing());
+    }
   }
 
   function addPick(text: string, media: MediaPick | null) {
@@ -233,6 +250,9 @@
         <Button variant="ghost" size="md" onclick={() => (editingName = true)}>
           {m.roulette_change()}
         </Button>
+        {#if !admin}
+          <Button variant="ghost" size="md" onclick={copyKey}>{m.roulette_copy_key()}</Button>
+        {/if}
       {/if}
       {#if admin}
         <Button size="md" onclick={() => (settingsOpen = true)}>
@@ -448,6 +468,7 @@
       maxPicks={wheelState.max_picks}
       onsetmax={setMax}
       onremove={(n, wipe) => client?.removeUser(n, wipe)}
+      onrelease={(n) => client?.releaseUser(n)}
       onclose={() => (settingsOpen = false)}
     />
   {/if}

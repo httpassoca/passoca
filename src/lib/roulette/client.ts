@@ -2,6 +2,7 @@ import { writable, type Writable } from "svelte/store";
 import { io, type Socket } from "socket.io-client";
 import * as Y from "yjs";
 import { SocketIOProvider } from "y-socket.io";
+import { getNameKey, isAdmin, setNameKey } from "./helpers";
 import {
   DEFAULT_TIERLIST,
   DEFAULT_WHEEL,
@@ -37,7 +38,11 @@ export interface RouletteClient {
   readonly doc: Y.Doc;
   readonly provider: SocketIOProvider;
 
-  identify(name: string, color: string | null, password?: string): void;
+  /**
+   * Joins as `name`. `secret` is the admin password for the admin name, or a
+   * key typed by hand for any other name; the stored key is always sent too.
+   */
+  identify(name: string, color: string | null, secret?: string): void;
   addOption(author: string, text: string, color: string | null, media?: MediaPick | null): void;
   removeOption(id: string): void;
   setMaxPicks(value: number): void;
@@ -55,6 +60,8 @@ export interface RouletteClient {
   removeTierlist(name: string): void;
   /** Admin-only: delete a user's notes; `wipe` also drops picks + tierlist. */
   removeUser(name: string, wipe: boolean): void;
+  /** Admin-only: reset a name's key so its owner can claim it again. */
+  releaseUser(name: string): void;
   /** Admin-only: hide a timeline frame from playback, or restore it. */
   setSnapshotHidden(id: string, hidden: boolean): void;
   /** Comments as the identified name on the film with this media key. */
@@ -98,7 +105,15 @@ export function createRouletteClient(apiUrl: string): RouletteClient {
   socket.on("history", (h: HistoryEntry[]) => history.set(h ?? []));
   socket.on("presence", (p: Presence[]) => presence.set(p ?? []));
   socket.on("personal", (c: string) => personal.set(typeof c === "string" ? c : ""));
-  socket.on("identified", (id: Identity) => identity.set(id ?? null));
+  // Who we last identified as: the ideas doc authenticates with the same name.
+  let current: { name: string; secret?: string } | null = null;
+
+  socket.on("identified", (id: Identity) => {
+    if (id?.ok && id.key) setNameKey(id.name, id.key);
+    identity.set(id ?? null);
+    // The ideas provider is refused until we have joined; retry once we have.
+    if (id?.ok && ideas && !ideas.provider.socket.connected) ideas.provider.connect();
+  });
   socket.on("tierlist", (t: TierlistState) => tierlist.set({ ...DEFAULT_TIERLIST, ...t }));
   socket.on("tierlist:snapshots", (s: TierlistSnapshot[]) =>
     tierlistSnapshots.set(Array.isArray(s) ? s : [])
@@ -112,7 +127,19 @@ export function createRouletteClient(apiUrl: string): RouletteClient {
   const ensureIdeas = () => {
     if (!ideas) {
       const doc = new Y.Doc();
-      ideas = { doc, provider: new SocketIOProvider(base, IDEAS_DOC, doc, {}) };
+      // The server only lets joined users edit the doc. `auth` is a callback
+      // so every (re)connect sends the current name and its key.
+      const provider = new SocketIOProvider(base, IDEAS_DOC, doc, {}, {
+        auth: (cb: (data: object) => void) => {
+          const name = current?.name ?? "";
+          cb({
+            name,
+            key: getNameKey(name) ?? undefined,
+            password: isAdmin(name) ? current?.secret : undefined,
+          });
+        },
+      });
+      ideas = { doc, provider };
     }
     return ideas;
   };
@@ -134,8 +161,15 @@ export function createRouletteClient(apiUrl: string): RouletteClient {
       return ensureIdeas().provider;
     },
 
-    identify: (name, color, password) =>
-      socket.emit("identify", { name, color, password }),
+    identify: (name, color, secret) => {
+      current = { name, secret };
+      socket.emit("identify", {
+        name,
+        color,
+        password: secret,
+        key: getNameKey(name) ?? undefined,
+      });
+    },
     addOption: (author, text, color, media) =>
       socket.emit("option:add", { author, text, color, media: media ?? undefined }),
     removeOption: (id) => socket.emit("option:remove", { id }),
@@ -150,6 +184,7 @@ export function createRouletteClient(apiUrl: string): RouletteClient {
     setTierlist: (placements) => socket.emit("tierlist:set", { placements }),
     removeTierlist: (name) => socket.emit("tierlist:remove", { name }),
     removeUser: (name, wipe) => socket.emit("user:remove", { name, wipe }),
+    releaseUser: (name) => socket.emit("user:release", { name }),
     setSnapshotHidden: (id, hidden) => socket.emit("tierlist:snapshot_hide", { id, hidden }),
     addComment: (key, body) => socket.emit("comment:add", { key, body }),
     editComment: (id, body) => socket.emit("comment:edit", { id, body }),

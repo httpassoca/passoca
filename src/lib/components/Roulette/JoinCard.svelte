@@ -35,6 +35,18 @@
         <div class="grow">
           <Input label={m.roulette_password()} type="password" bind:value={draftPassword} />
         </div>
+      {:else if draftName.trim()}
+        <!-- Only needed to use a name that is already yours on another device:
+             the key from "Copy key" there. A new name gets its key on join. -->
+        <div class="grow">
+          <Input
+            label={m.roulette_key_label()}
+            hint={m.roulette_key_hint()}
+            type="password"
+            autocomplete="off"
+            bind:value={draftPassword}
+          />
+        </div>
       {/if}
       <Button type="submit" variant="primary" disabled={!draftName.trim()}>
         {m.roulette_join()}
