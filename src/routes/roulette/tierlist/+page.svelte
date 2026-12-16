@@ -122,7 +122,7 @@
       ondetails={(media) => (detailsFor = media)}
       onhowto={() => (howtoOpen = true)}
     />
-    <TierlistOutliers state={tierState} />
+    <TierlistOutliers state={tierState} ondetails={(media) => (detailsFor = media)} />
     <AllTierlists {client} state={tierState} {admin} ondetails={(media) => (detailsFor = media)} />
   </div>
 

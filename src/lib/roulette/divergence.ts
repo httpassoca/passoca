@@ -8,7 +8,7 @@ import type { TierItem, TierName, TierlistState } from "./types";
 
 /** Fewer shared films than this and a person's average is too noisy to rank. */
 export const MIN_SHARED = 3;
-/** How many off-grid films each person's tooltip lists. */
+/** How many off-grid films the side panel lists. */
 export const TOP_FILMS = 3;
 
 export interface FilmDivergence {
