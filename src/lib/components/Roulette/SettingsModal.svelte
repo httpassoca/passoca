@@ -19,6 +19,7 @@
     maxPicks,
     onsetmax,
     onremove,
+    onrelease,
     onclose,
   }: {
     presence: Presence[];
@@ -30,6 +31,8 @@
     maxPicks: number;
     onsetmax: (value: number) => void;
     onremove: (name: string, wipe: boolean) => void;
+    /** Reset a name's key (its owner lost it); deletes nothing. */
+    onrelease: (name: string) => void;
     onclose: () => void;
   } = $props();
 
@@ -49,6 +52,11 @@
     return [n > 0 ? m.roulette_user_picks({ count: n }) : null, submissions[user] ? m.roulette_user_tierlist() : null]
       .filter(Boolean)
       .join(" · ");
+  }
+
+  function release(user: string) {
+    onrelease(user);
+    toast.success(m.roulette_user_released({ name: user }));
   }
 
   function remove(user: string, wipe: boolean) {
@@ -95,6 +103,9 @@
         <span class="meta">{metaFor(user)}</span>
         {#if user !== me}
           <span class="actions">
+            <Button variant="ghost" size="md" onclick={() => release(user)}>
+              {m.roulette_user_release()}
+            </Button>
             <Button variant="ghost" size="md" onclick={() => remove(user, false)}>
               {m.roulette_user_delete()}
             </Button>

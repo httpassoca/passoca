@@ -130,7 +130,15 @@ export type HistoryAddInput = {
 export type Presence = { name: string; color: string | null };
 
 /** Server acknowledgement of an identify attempt. */
-export type Identity = { ok: boolean; name: string; admin: boolean };
+export type Identity = {
+  ok: boolean;
+  name: string;
+  admin: boolean;
+  /** Sent when the server just issued (or accepted a typed) key for the name. */
+  key?: string;
+  /** Why an identify failed: name_taken, reserved_name, wrong_password, rate_limited. */
+  reason?: string;
+};
 
 export type TierName = "S" | "A" | "B" | "C" | "D";
 
