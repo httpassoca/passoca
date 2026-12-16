@@ -4,6 +4,7 @@ export * from "./client";
 export * from "./media";
 export * from "./tierlist";
 export * from "./scoring";
+export * from "./divergence";
 export * from "./export";
 export * from "./history";
 export { SpinController, SPIN_EASING } from "./spin.svelte";

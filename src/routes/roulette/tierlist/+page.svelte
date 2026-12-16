@@ -10,6 +10,7 @@
   import PersonalTierlist from "$lib/components/Roulette/PersonalTierlist.svelte";
   import TierlistHowTo from "$lib/components/Roulette/TierlistHowTo.svelte";
   import TierlistTimeline from "$lib/components/Roulette/TierlistTimeline.svelte";
+  import TierlistOutliers from "$lib/components/Roulette/TierlistOutliers.svelte";
   import {
     createRouletteClient,
     colorForName,
@@ -121,6 +122,7 @@
       ondetails={(media) => (detailsFor = media)}
       onhowto={() => (howtoOpen = true)}
     />
+    <TierlistOutliers state={tierState} ondetails={(media) => (detailsFor = media)} />
     <AllTierlists {client} state={tierState} {admin} ondetails={(media) => (detailsFor = media)} />
   </div>
 
